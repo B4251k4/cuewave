@@ -1,4 +1,4 @@
-# CueWave Beta 1.4.0-beta.8
+# CueWave Beta 1.4.0-beta.9
 
 Tesztelői béta kiadás. Az indításhoz és hibajelentéshez lásd a mellékelt TESTING-GUIDE.txt fájlt. Egyetlen teljes kiadás terjeszthető a Streamer Packben. A tartós adatmappák és futtatható fájlok nevei változatlanok, így a frissítés megőrzi a meglévő beállításokat.
 
@@ -12,7 +12,7 @@ A fejléc Magyar/English választója a webes felület, alapértelmezett widgetf
 
 ## Windows-telepítő és tálcaikon
 
-A kész Windows x64 kiadáshoz nem kell külön Node.js. Futtasd a `CueWave-Beta-Setup-1.4.0-beta.8.exe` telepítőt. Felhasználónként, rendszergazdai jog nélkül települ a `%LOCALAPPDATA%\Programs\CueWave` mappába. Windows 10/11 x64 és a rendszer .NET Framework 4.x összetevője szükséges. A csomag helyben készült, digitálisan nincs aláírva.
+A kész Windows x64 kiadáshoz nem kell külön Node.js. Futtasd a `CueWave-Beta-Setup-1.4.0-beta.9.exe` telepítőt. Felhasználónként, rendszergazdai jog nélkül települ a `%LOCALAPPDATA%\Programs\CueWave` mappába. Windows 10/11 x64 és a rendszer .NET Framework 4.x összetevője szükséges. A csomag helyben készült, digitálisan nincs aláírva.
 
 Frissítéskor a CueWave-adatmappában tárolt profilok, Spotify-kapcsolat, OBS-beállítások és overlay-kulcs megmaradnak. A telepítő egy másik helyen futó azonos kiadás beállításait is átveheti, ha a cél adatmappa üres. Az eltávolító megtartja a személyes adatokat.
 
@@ -93,7 +93,7 @@ A szerveren a Windows tűzfalnak engednie kell a Node.js bejövő TCP-kapcsolat�
 
 ## Megjelenés
 
-- Tizenegy saját elrendezés: Compact, Boxy, Gallery, Minimal, macOS, Shell, Discord, valamint az új **Broadcast**, **Neon**, **Vinyl Stage** és **Cassette**. A Boxy hárompaneles, a Vinyl Stage forgó hanglemezt, a Cassette mozgó szalagorsókat használ.
+- Tizenegy saját elrendezés: Compact, Boxy, Gallery, Minimal, Desktop Window, Shell, Chat Card, valamint az új **Broadcast**, **Neon**, **Vinyl Stage** és **Cassette**. A Boxy hárompaneles, a Vinyl Stage forgó hanglemezt, a Cassette mozgó szalagorsókat használ.
 - Négyzetes borító, forgó vinyl vagy borító nélküli mód; ragyogás és elmosott háttér.
 - Sötét/világos panelek, kiemelőszín, automatikus borítószín, négy rendszer-betűcsalád, lekerekítés és panel-fedettség.
 - 12 be- és kilépő animáció. Dalváltáskor az előző kimegy, az új bejön.
@@ -101,7 +101,7 @@ A szerveren a Windows tűzfalnak engednie kell a Node.js bejövő TCP-kapcsolat�
 - Egyéni üresállapot-szöveg és fix CueWave-logó; egyéni üresállapot-kép nem állítható be.
 - Hosszú címek automatikus görgetése; folyamatos idő- és progresszjelzés.
 
-A szélesség az adott stílus maximális szélessége: Gallery, macOS, Shell és Discord saját méretkorlátot is használ. Az operációs rendszer csökkentett mozgás beállítását a widget tiszteletben tartja.
+A szélesség az adott stílus maximális szélessége: Gallery, Desktop Window, Shell és Chat Card saját méretkorlátot is használ. Az operációs rendszer csökkentett mozgás beállítását a widget tiszteletben tartja.
 
 
 ## Mentés és hozzáférés
@@ -151,7 +151,7 @@ The extension is an unpacked beta, not a Web Store package. See Help → Browser
 
 ## Tab Link gyors-előkészítő
 
-A külön CueWave-Tab-Link-Setup-1.4.0-beta.8.exe a bővítmény hét futtatási fájlját egy állandó, felhasználói mappába telepíti vagy frissíti. A Chrome/Edge Fejlesztői mód és Load unpacked betöltése továbbra is kézi lépés; a segéd nem módosít böngészőprofilt vagy házirendet. Magyar–angol lépésenkénti felületet és másolható útvonalakat ad. Forrása: native/TabLinkSetup.cs; készítés: scripts/build-tab-link-setup.ps1, új BuildRoot és ReleaseRoot argumentummal. A --extract-test kapcsoló elkülönített kibontási próbára, a --preview-test a felület ablak nélküli renderelésére szolgál.
+A külön CueWave-Tab-Link-Setup-1.4.0-beta.9.exe a bővítmény hét futtatási fájlját egy állandó, felhasználói mappába telepíti vagy frissíti. A Chrome/Edge Fejlesztői mód és Load unpacked betöltése továbbra is kézi lépés; a segéd nem módosít böngészőprofilt vagy házirendet. Magyar–angol lépésenkénti felületet és másolható útvonalakat ad. Forrása: native/TabLinkSetup.cs; készítés: scripts/build-tab-link-setup.ps1, új BuildRoot és ReleaseRoot argumentummal. A --extract-test kapcsoló elkülönített kibontási próbára, a --preview-test a felület ablak nélküli renderelésére szolgál.
 
 
 ## Licenc / License

@@ -3,7 +3,7 @@ import {setLanguage,t,getLanguage} from '/i18n.js';
 const $=s=>document.querySelector(s);let admin,settings,clientSaveTimer,clientDirty=false,clientSave=Promise.resolve(),addressSave=Promise.resolve(),addressDirty=false,saveTimer,saveSequence=0,savedSequence=0,toastTimer,previewMetrics,statusTimer,shuttingDown=false,obsDraft=[],obsSavedRules='',obsSceneSignature='',mediaSignature='';
 function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,5000);}
 async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:['/api/spotify-config','/api/overlay-address'].includes(p)});const d=await r.json();if(!r.ok)throw Error(d.error||'Kapcsolódási hiba');return d;}
-const skins=[['compact','Compact'],['boxy','Boxy'],['gallery','Gallery'],['minimal','Minimal'],['macos','macOS'],['shell','Shell'],['discord','Discord'],['broadcast','Broadcast'],['neon','Neon'],['vinyl-stage','Vinyl Stage'],['cassette','Cassette'],['retroamp','RetroAmp'],['pixel-deck','Pixel Deck'],['studio-rack','Studio Rack'],["night-drive","Night Drive"],["night-drive-compact","Night Drive Compact"],["apex","Apex"],["apex-compact","Apex Compact"],["neon-district","Neon District"],["neon-district-compact","Neon District Compact"],["vice-radio","Vice Radio"],["vice-radio-compact","Vice Radio Compact"],["matchday","Matchday"],["matchday-compact","Matchday Compact"]];
+const skins=[['compact','Compact'],['boxy','Boxy'],['gallery','Gallery'],['minimal','Minimal'],['macos','Desktop Window'],['shell','Shell'],['discord','Chat Card'],['broadcast','Broadcast'],['neon','Neon'],['vinyl-stage','Vinyl Stage'],['cassette','Cassette'],['retroamp','RetroAmp'],['pixel-deck','Pixel Deck'],['studio-rack','Studio Rack'],["night-drive","Night Drive"],["night-drive-compact","Night Drive Compact"],["apex","Apex"],["apex-compact","Apex Compact"],["neon-district","Neon District"],["neon-district-compact","Neon District Compact"],["vice-radio","Vice Radio"],["vice-radio-compact","Vice Radio Compact"],["matchday","Matchday"],["matchday-compact","Matchday Compact"]];
 const animations=[['original','Eredeti'],['fade','Áttűnés'],['left','Csúszás balról / balra'],['right','Csúszás jobbról / jobbra'],['top','Csúszás fentről / felfelé'],['bottom','Csúszás lentről / lefelé'],['grow','Növekedés'],['shrink','Zsugorodás'],['swing-left','Fordulás balra'],['swing-right','Fordulás jobbra'],['tilt-left','Billenés balra'],['tilt-right','Billenés jobbra']];
 function choice(container,key,items,draw=false){for(const [v,label]of items){const b=document.createElement('button');b.type='button';b.dataset.value=v;b.setAttribute('aria-pressed',String(settings[key]===v));b.className=(draw?'skin-option ':'')+(settings[key]===v?'selected':'');if(draw)b.innerHTML='<span><div class="skin-drawing draw-'+v+'"><i></i><b></b><em></em></div></span>';b.append(document.createTextNode(label));b.onclick=()=>{settings[key]=v;for(const x of container.children){x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b));}scheduleSave();};container.append(b);}}
 function swatches(){const c=$('#swatches');c.replaceChildren();for(const color of ['#52d6b4','#64b6e6','#7779da','#bf85d7','#ea96aa','#e9b46a','#d9dbe0']){let b=document.createElement('button');b.className='swatch'+(settings.tint===color?' selected':'');b.style.background=color;b.setAttribute('aria-label','Szín: '+color);b.setAttribute('aria-pressed',String(settings.tint===color));b.textContent=settings.tint===color?'✓':'';b.onclick=()=>{settings.tint=color;swatches();scheduleSave();};c.append(b);}let custom=document.createElement('input');custom.type='color';custom.value=settings.tint;custom.setAttribute('aria-label','Egyéni kiemelőszín');custom.oninput=()=>{settings.tint=custom.value;scheduleSave();};custom.onchange=swatches;c.append(custom);}
@@ -28,6 +28,8 @@ function saveClientId(){clearTimeout(clientSaveTimer);const clientId=$('#client-
 function scale(){if(!settings)return;const w=$('#preview-stage').clientWidth,caps={gallery:270,discord:480,macos:520,shell:600};const pw=previewMetrics?.width||Math.min(settings.width,caps[settings.skin]||1200),ph=previewMetrics?.height||(settings.skin==='gallery'?470:150);const zoom=Math.max(.05,Math.min((w-40)/(pw+72),($('#preview-stage').clientHeight-48)/(ph+72),1));$('#preview').style.transform='scale('+zoom+')';$('#preview-scale').textContent=Math.round(zoom*100)+'%';const canvas=previewMetrics?.canvas;$('#obs-width').textContent=canvas?canvas.width:'…';$('#obs-height').textContent=canvas?canvas.height:'…';}
 function syncDependencies(){$('#hideDelay').disabled=!settings.hidePause;$('#visibleSeconds').disabled=!settings.changeOnly;}
 function status(d){
+ if(updatingFrom&&d.version&&d.version!==updatingFrom){location.reload();return;}
+ if(d.update)renderUpdate(d.update);
  if(!addressDirty&&d.overlayAddressRevision!==admin.overlayAddressRevision)applyAddress(d);
  if(d.language&&d.language!==getLanguage())setLanguage(d.language);
  $('#status').textContent=d.status;$('#demo').checked=d.mode==='demo';$('#demo-controls').hidden=d.mode!=='demo';$('#demo-label').textContent=d.mode==='demo'?'DEMÓADATOK':admin.source.mode==='browser'?'BROWSER':/Windows/.test(d.status)?'WINDOWS':'SPOTIFY';
@@ -53,7 +55,7 @@ function navigation(){
  addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);refresh();
 }
 async function init(){
- admin=await api('/api/admin');settings=admin.settings;setLanguage(admin.language||'hu');
+ admin=await api('/api/admin');settings=admin.settings;setLanguage(admin.language||'hu');renderUpdate(admin.update);
  initRelease();
  choice($('#skins'),'skin',skins.filter(([id])=>!admin.capabilities?.skins||admin.capabilities.skins.includes(id)),true);choice($('#covers'),'cover',[['square','▧ Négyzet'],['vinyl','◉ Vinyl'],['none','× Nincs']]);choice($('#themes'),'theme',[['dark','◐ Sötét'],['light','◑ Világos']]);swatches();
  for(const sel of ['enter','exit'])for(const [v,t]of animations){const o=document.createElement('option');o.value=v;o.textContent=t;$('#'+sel).append(o);}
@@ -63,7 +65,7 @@ async function init(){
  applyAddress(admin);
  $('#address').onchange=()=>saveAddress().catch(()=>{});updateURL();syncDependencies();navigation();$('#connection .connection-help').open=!admin.connected;
  updatePreview();new ResizeObserver(scale).observe($('#preview-stage'));scale();status(admin);
- statusTimer=setInterval(async()=>{try{const d=await api('/api/admin');if(!shuttingDown)status(d);}catch{if(!shuttingDown){$('#status').textContent='A szerver nem érhető el. Újrapróbálkozás…';$('.now-row').dataset.state='error';}}},3000);
+ statusTimer=setInterval(async()=>{try{const d=await api('/api/admin');if(!shuttingDown)status(d);}catch{if(updatingFrom){$('#status').textContent=t('Frissítés telepítése… A CueWave rövidesen újraindul.');return;}if(!shuttingDown){$('#status').textContent='A szerver nem érhető el. Újrapróbálkozás…';$('.now-row').dataset.state='error';}}},3000);
 }
 function previewPath(){return '/widget?key='+admin.key+($('#preview-mode').value==='editing'?'&profile='+encodeURIComponent(admin.profiles.activeId):'');}
 function updatePreview(replay=false){if(!admin)return;previewMetrics=null;const path=previewPath();$('#preview').src=path+(replay?'&replay='+Date.now():'');$('#large-preview').href=path;scale();}
@@ -178,3 +180,37 @@ $('#save-all').onclick=async()=>{
  catch(e){$('#save-all-status').textContent=t('A teljes mentés sikertelen: ')+t(e.message);toast(e.message);}
  finally{$('main').inert=false;button.disabled=false;}
 };
+
+// ---- Frissítések (GitHub Releases) ----
+// var: a status() már a modul végének kiértékelése előtt is hívódhat (top-level await).
+var updatingFrom='',updateState=null;
+const updateBusy={download:'Frissítés letöltése…',verify:'Digitális aláírás ellenőrzése…',install:'A telepítő elindult. A CueWave rövidesen újraindul…'};
+function renderUpdate(u){
+ if(!u)return;updateState=u;
+ const latest=u.latest,later=sessionStorage.getItem('cuewave-update-later');
+ $('#update-pill').textContent='v'+u.current;$('#update-unskip').hidden=!(latest&&!u.available);$('#update-enabled').checked=u.enabled;
+ $('#update-banner').hidden=!(updatingFrom||(u.available&&later!==u.available));
+ if(latest){
+  $('#update-current').textContent=u.current;$('#update-version').textContent=latest.version;
+  $('#update-notes').textContent=latest.notes||t('Ehhez a kiadáshoz nincs jegyzet.');
+  $('#update-install').hidden=!u.canInstall;$('#update-download').hidden=u.canInstall;$('#update-download').href=latest.portable||latest.url;
+ }
+ const busy=updatingFrom||u.busy;$('#update-install').disabled=!!busy;$('#update-skip').disabled=!!busy;$('#update-later').disabled=!!busy;
+ $('#update-progress').textContent=u.busy?t(updateBusy[u.busy]||''):updatingFrom?t(updateBusy.install):(u.error&&u.available?t(u.error):'');
+ const when=u.checkedAt?new Date(u.checkedAt).toLocaleString(getLanguage()==='en'?'en-GB':'hu-HU'):'';
+ $('#update-status').textContent=u.checking?t('Frissítések keresése…'):u.error?t(u.error):latest?(u.available?t('Új verzió érhető el:')+' '+latest.version:t('Kihagyott verzió:')+' '+latest.version):u.checkedAt?t('A CueWave naprakész.')+' '+t('Utolsó ellenőrzés:')+' '+when:t('Még nem történt ellenőrzés.');
+}
+$('#update-check').addEventListener('click',async()=>{
+ $('#update-check').disabled=true;$('#update-status').textContent=t('Frissítések keresése…');
+ try{const u=await api('/api/update/check',{});sessionStorage.removeItem('cuewave-update-later');renderUpdate(u);if(!u.error&&!u.latest)toast(t('A CueWave naprakész.'));}catch(e){toast(t(e.message));}finally{$('#update-check').disabled=false;}
+});
+$('#update-enabled').addEventListener('change',async e=>{try{renderUpdate(await api('/api/update/settings',{enabled:e.target.checked}));toast(t(e.target.checked?'Automatikus frissítéskeresés bekapcsolva.':'Automatikus frissítéskeresés kikapcsolva.'));}catch(err){e.target.checked=!e.target.checked;toast(t(err.message));}});
+$('#update-later').addEventListener('click',()=>{if(updateState?.available)sessionStorage.setItem('cuewave-update-later',updateState.available);$('#update-banner').hidden=true;});
+$('#update-skip').addEventListener('click',async()=>{const v=updateState?.available;if(!v)return;try{renderUpdate(await api('/api/update/skip',{version:v}));toast(t('Ezt a verziót nem ajánljuk fel újra. A Frissítések kártyán később is telepítheted.'));}catch(e){toast(t(e.message));}});
+$('#update-install').addEventListener('click',async()=>{
+ const v=updateState?.available;if(!v)return;
+ if(!confirm(t('A CueWave letölti és telepíti az új verziót, majd újraindul. Közben az OBS-widget néhány másodpercre eltűnhet. Élő adás alatt inkább később frissíts. Folytatod?')))return;
+ $('#update-install').disabled=true;$('#update-progress').textContent=t(updateBusy.download);
+ try{await pendingSave();await api('/api/update/install',{version:v});updatingFrom=updateState.current;renderUpdate({...updateState,busy:'install'});}
+ catch(e){$('#update-install').disabled=false;$('#update-progress').textContent=t(e.message);toast(t(e.message));}
+});$('#update-unskip').addEventListener('click',async()=>{try{sessionStorage.removeItem('cuewave-update-later');renderUpdate(await api('/api/update/skip',{version:''}));$('#update-banner').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){toast(t(e.message));}});

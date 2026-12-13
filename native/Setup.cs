@@ -10,7 +10,7 @@ using System.Threading;
 using Microsoft.Win32;
 
 class Setup:Form {
- bool installed=false,quiet=false,english=false;
+ bool installed=false,quiet=false,english=false,update=false;
  readonly ComboBox language=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=180};
  readonly CheckBox desktop=new CheckBox {Text="Asztali parancsikon létrehozása",Checked=true,AutoSize=true};
  readonly CheckBox startup=new CheckBox {Text="Indítás a Windowszal",Checked=false,AutoSize=true};
@@ -25,6 +25,21 @@ class Setup:Form {
    if(args.Length>1&&args[0]=="--extract-test"){Extract(Path.GetFullPath(args[1]));return 0;}
    if(args.Length>0&&args[0]=="--uninstall"){Uninstall();return 0;}
    if(args.Length>0&&args[0]=="--install-quiet"){using(var setup=new Setup()){setup.quiet=true;setup.launch.Checked=false;setup.Install();return setup.installed?0:1;}}
+   // Automatikus frissítés a futó CueWave-ből: ablak nélkül, a meglévő beállításokkal
+   // (asztali parancsikont csak akkor, ha eddig is volt), utána csendes újraindítás.
+   if(args.Length>0&&args[0]=="--update"){
+    using(var setup=new Setup()){
+     setup.quiet=true;setup.update=true;setup.launch.Checked=true;
+     setup.desktop.Checked=File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),App.ProductName+".lnk"));
+     try{setup.Install();}catch(Exception e){
+      bool en=App.English(App.DefaultData);
+      MessageBox.Show((en?"The CueWave update could not be installed.\n\n":"A CueWave frissítése nem sikerült.\n\n")+e.Message+(en?"\n\nDownload the installer manually: ":"\n\nTöltsd le kézzel a telepítőt: ")+"https://github.com/B4251k4/cuewave/releases",en?"CueWave update":"CueWave frissítés",MessageBoxButtons.OK,MessageBoxIcon.Error);
+      try{string exe=Path.Combine(App.InstallRoot,App.ProductName+".exe");if(File.Exists(exe))Process.Start(new ProcessStartInfo(exe){UseShellExecute=true});}catch{}
+      return 1;
+     }
+     return setup.installed?0:1;
+    }
+   }
    Application.Run(new Setup());return 0;
   }catch(Exception e){if(args.Length>0){Console.Error.WriteLine(e.Message);return 1;}MessageBox.Show(e.Message,"CueWave telepítő",MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;}
  }
@@ -74,7 +89,7 @@ class Setup:Form {
    using(var key=Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Run")){if(startup.Checked)key.SetValue(App.ProductName,App.StartupCommand(Path.Combine(App.InstallRoot,App.ProductName+".exe"),App.DefaultData));else key.DeleteValue(App.ProductName,false);}
    status.Text=Ui("Telepítés kész. A beállítások az alkalmazás frissítésekor is megmaradnak.");
    installed=true;install.Text=Ui("Bezárás");install.Enabled=true;
-   if(launch.Checked)Process.Start(new ProcessStartInfo(Path.Combine(App.InstallRoot,App.ProductName+".exe")){UseShellExecute=true});
+   if(launch.Checked)Process.Start(new ProcessStartInfo(Path.Combine(App.InstallRoot,App.ProductName+".exe")){UseShellExecute=true,Arguments=update?"--quiet --updated":""});
   }catch(Exception e){if(quiet)throw;status.Text=Ui("A telepítés nem fejeződött be.");install.Enabled=true;language.Enabled=true;MessageBox.Show(Ui(e.Message),Ui("CueWave telepítő"),MessageBoxButtons.OK,MessageBoxIcon.Error);}
  }
  static void Shortcut(string file){

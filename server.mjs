@@ -10,9 +10,11 @@ import {newProfile,profileName,restoreProfiles,importProfile,exportProfile,sourc
 import {WindowsMedia,choosePlayback} from './media.mjs';
 import {ObsConnection,obsConfig} from './obs.mjs';
 import {JsonStore,dataDirectory,migrateAppData} from './persistence.mjs';
+import {Updater,RELEASES_API} from './updates.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const edition=JSON.parse(await readFile(path.join(root,'edition.json'),'utf8'));
 if(edition.name!=='full')throw Error('CueWave now ships as one full edition; use the current installer.');
+const VERSION=JSON.parse(await readFile(path.join(root,'package.json'),'utf8')).version;
 const capabilities={edition:'full',maxProfiles:50,skins:null,profileSharing:true,obsScenes:true,watermark:false};
 const port=Number(process.env.PORT||3080),host=process.env.HOST||'0.0.0.0';
 const data=dataDirectory(edition.name);
@@ -45,6 +47,13 @@ function changeUi(patch){const operation=uiChanges.catch(()=>{}).then(async()=>{
 await startMedia();
 const mediaTimer=setInterval(()=>{if(media.child)media.refresh().catch(()=>{});else if(!stopping)startMedia().catch(()=>{});},1000);mediaTimer.unref();
 process.once('exit',()=>{media.stop();obs.stop();});
+// Automatikus telepítés csak a telepítőből felrakott Windows-kiadásnál (a tálcaapp indítja,
+// és a %LOCALAPPDATA%\Programs\CueWave alatt fut). Portable/forrás esetén csak értesítés + link.
+const installRoot=path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'AppData','Local'),'Programs','CueWave')+path.sep;
+const updater=new Updater({current:VERSION,store,dataDir:data,api:process.env.CUEWAVE_UPDATE_API||RELEASES_API,
+ installed:process.platform==='win32'&&process.env.CUEWAVE_DESKTOP==='1'&&path.resolve(root).toLowerCase().startsWith(installRoot.toLowerCase())});
+await updater.load();
+if(process.env.CUEWAVE_NO_UPDATE_CHECK!=='1')updater.start();
 let auth=await read('spotify.json',{},validAuth);
 const spotifyClient=await read('spotify-client.json',{clientId:auth.clientId||''},value=>{plain(value);if(typeof value.clientId!=='string'||(value.clientId!==''&&!/^[a-z0-9]{32}$/i.test(value.clientId)))throw Error('Invalid saved Client ID');return {clientId:value.clientId};});
 // Migrate an already connected installation's Client ID into the independent
@@ -182,6 +191,10 @@ const server=http.createServer(async(req,res)=>{
     const result=await store.checkpoint({'profiles.json':profileStore,'settings.json':activeProfile().settings,'spotify.json':auth,'spotify-client.json':spotifyClient,'obs.json':obs.config,'ui.json':ui,'browser-pairing.json':browserPairing,'overlay-key.json':key,'overlay-address.json':addressConfig});
     return json(res,200,{ok:true,...result,dataPath:data});
    }
+   if(p==='/api/update/check')return json(res,200,await updater.check());
+   if(p==='/api/update/settings'){if(typeof b.enabled!=='boolean'||Object.keys(b).some(k=>k!=='enabled'))throw Error('Érvénytelen frissítési beállítás.');await updater.saveSettings({enabled:b.enabled});if(b.enabled)updater.check().catch(()=>{});return json(res,200,updater.view());}
+   if(p==='/api/update/skip'){if(typeof b.version!=='string'||b.version.length>64)throw Error('Érvénytelen verzió.');await updater.saveSettings({skipped:b.version});return json(res,200,updater.view());}
+   if(p==='/api/update/install'){if(typeof b.version!=='string')throw Error('Érvénytelen verzió.');await profileChanges;await uiChanges;await store.flush();const r=await updater.install(b.version);return json(res,200,{ok:true,version:r.version});}
    if(p==='/api/language'){if(!['hu','en'].includes(b.language)||Object.keys(b).some(k=>k!=='language'))throw Error('Érvénytelen nyelv.');await changeUi({language:b.language});return json(res,200,{ok:true,language:ui.language});}
    if(p==='/api/browser/reset'){const next={token:randomBytes(24).toString('hex')};await save('browser-pairing.json',next);browserPairing=next;browser.token=next.token;browser.frame=null;return json(res,200,{ok:true,token:next.token});}
    if(p==='/api/spotify-config'){
@@ -253,11 +266,11 @@ const server=http.createServer(async(req,res)=>{
   }
   if(p==='/api/admin'){
    if(!local(req)||!adminHost(req))return json(res,403,{error:'A kezelőfelületet a szervergépen nyisd meg: http://127.0.0.1:'+port});
-   const current=view();return json(res,200,{product:'cuewave',version:'1.4.0-beta.8',channel:'beta',displayName:'CueWave Beta',capabilities,language:ui.language,key,ips:ips(),hostname:os.hostname(),overlayAddress:addressConfig.address,overlayAddressRevision:addressConfig.revision,overlayAddressUpdatedAt:addressConfig.updatedAt,dataPath:data,recoveredFiles:store.recovered,port,connected:!!auth.refresh_token,clientId:spotifyClient.clientId,mode,status:current.status,settings,source:activeProfile().source,profiles:profilesView(),effectiveProfile:current.profile,sceneHidden:current.forcedHidden,media:media.view(),browser:{...browser.view(),token:browserPairing.token},obs:obs.view(),desktop:process.env.CUEWAVE_DESKTOP==='1'});
+   const current=view();return json(res,200,{product:'cuewave',version:VERSION,update:updater.view(),channel:'beta',displayName:'CueWave Beta',capabilities,language:ui.language,key,ips:ips(),hostname:os.hostname(),overlayAddress:addressConfig.address,overlayAddressRevision:addressConfig.revision,overlayAddressUpdatedAt:addressConfig.updatedAt,dataPath:data,recoveredFiles:store.recovered,port,connected:!!auth.refresh_token,clientId:spotifyClient.clientId,mode,status:current.status,settings,source:activeProfile().source,profiles:profilesView(),effectiveProfile:current.profile,sceneHidden:current.forcedHidden,media:media.view(),browser:{...browser.view(),token:browserPairing.token},obs:obs.view(),desktop:process.env.CUEWAVE_DESKTOP==='1'});
   }
   if(p==='/api/desktop'){
    if(!local(req)||!adminHost(req))return json(res,403,{error:'Csak a szervergépen használható.'});
-   return json(res,200,{product:'cuewave',version:'1.4.0-beta.8',channel:'beta',displayName:'CueWave Beta',edition:edition.name,dataPath:data,desktop:process.env.CUEWAVE_DESKTOP==='1'});
+   return json(res,200,{product:'cuewave',version:VERSION,updateVersion:updater.view().available||'',channel:'beta',displayName:'CueWave Beta',edition:edition.name,dataPath:data,desktop:process.env.CUEWAVE_DESKTOP==='1'});
   }
   if(p==='/api/profiles/export'){
    if(!local(req)||!adminHost(req))return json(res,403,{error:'Csak a szervergépen használható.'});

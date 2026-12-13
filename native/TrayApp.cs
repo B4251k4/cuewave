@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using Microsoft.Win32;
 
 static class App {
- internal const string Version="1.4.0-beta.8";
+ internal const string Version="1.4.0-beta.9";
  internal const string ProductName="CueWave", DisplayName="CueWave Beta", Edition="full";
  internal const int DefaultPort=3080;
 
@@ -38,7 +38,8 @@ static class App {
   {"Asztali parancsikon létrehozása","Create a desktop shortcut"},{"A futó példány beállításainak átvétele, ha az új adatmappa üres","Import existing settings if the new data folder is empty"},{"CueWave indítása a telepítés után","Launch CueWave after installation"},{"Telepítés","Install"},{"Bezárás","Close"},
   {"A szerver leállítása és a program telepítése…","Stopping the server and installing CueWave…"},{"Szerver indítása…","Starting server…"},{"Telepítés kész. A beállítások az alkalmazás frissítésekor is megmaradnak.","Installation complete. Your settings are preserved during updates."},{"A telepítés nem fejeződött be.","Installation did not complete."},
   {"Hiányzik a beépített futtatókörnyezet vagy a szerver. Telepítsd újra a teljes Windows-csomagot.","The bundled runtime or server is missing. Reinstall the complete Windows package."},{"Automatikus indítás","Start with Windows"},{"CueWave indítás","Starting CueWave"},{"CueWave telepítő","CueWave installer"},
-  {"A korábbi CueWave folyamat még fut. Zárd be az alkalmazást a tálcaikon menüjéből, és próbáld újra.","An earlier CueWave process is still running. Exit the app from its tray menu and try again."}
+  {"A korábbi CueWave folyamat még fut. Zárd be az alkalmazást a tálcaikon menüjéből, és próbáld újra.","An earlier CueWave process is still running. Exit the app from its tray menu and try again."},
+  {"Frissítések keresése","Check for updates"},{"Új CueWave-verzió érhető el","A new CueWave version is available"},{"Kattints ide a részletekhez és a frissítéshez: ","Click here for details and to update: "},{"CueWave frissítve","CueWave updated"},{"Telepített verzió: ","Installed version: "}
  };
  [STAThread] static int Main(string[] args){
   try{
@@ -116,7 +117,7 @@ class TrayContext:ApplicationContext {
  readonly RegisteredWaitHandle openRegistered;
  readonly string root,data,server,node;
  readonly object logLock=new object();
- Process owned;bool closing=false;
+ Process owned;bool closing=false;int ticks=0;string notifiedUpdate="";string balloonTarget="/";
  bool? menuEnglish;
  public TrayContext(string[] args){
   root=AppDomain.CurrentDomain.BaseDirectory;
@@ -136,16 +137,30 @@ class TrayContext:ApplicationContext {
   if(autorun.Checked)App.SetAutorun(true);
   autorun.CheckedChanged+=(s,e)=>{try{App.SetAutorun(autorun.Checked);}catch(Exception error){MessageBox.Show(error.Message,App.Translate("Automatikus indítás",App.English(data)));}};menu.Items.Add(autorun);
   menu.Items.Add("Adatmappa és napló",null,(s,e)=>Process.Start(new ProcessStartInfo(data){UseShellExecute=true}));
+  menu.Items.Add("Frissítések keresése",null,(s,e)=>Open("/#updates"));
+  icon.BalloonTipClicked+=(s,e)=>Open(balloonTarget);
   menu.Items.Add(new ToolStripSeparator());menu.Items.Add("Kilépés és szerver leállítása",null,(s,e)=>ExitThread());
   icon.ContextMenuStrip=menu;icon.DoubleClick+=(s,e)=>Open();
   stopEvent=new EventWaitHandle(false,EventResetMode.AutoReset,App.EventName);
   var dispatch=new Control();dispatch.CreateControl();registered=ThreadPool.RegisterWaitForSingleObject(stopEvent,(s,t)=>{try{dispatch.BeginInvoke((Action)(()=>ExitThread()));}catch{}},null,-1,false);
   openEvent=new EventWaitHandle(false,EventResetMode.AutoReset,App.OpenEventName);openRegistered=ThreadPool.RegisterWaitForSingleObject(openEvent,(s,t)=>{try{dispatch.BeginInvoke((Action)(()=>Open()));}catch{}},null,-1,false);
   timer=new System.Windows.Forms.Timer {Interval=2000};timer.Tick+=(s,e)=>Refresh();timer.Start();
-  StartServer();if(Array.IndexOf(args,"--quiet")<0){var launch=new System.Windows.Forms.Timer{Interval=900};launch.Tick+=(s,e)=>{launch.Stop();launch.Dispose();Open();};launch.Start();}
+  StartServer();
+  if(Array.IndexOf(args,"--updated")>=0){bool en=App.English(data);balloonTarget="/#updates";icon.ShowBalloonTip(8000,App.Translate("CueWave frissítve",en),App.Translate("Telepített verzió: ",en)+App.Version,ToolTipIcon.Info);}
+  if(Array.IndexOf(args,"--quiet")<0){var launch=new System.Windows.Forms.Timer{Interval=900};launch.Tick+=(s,e)=>{launch.Stop();launch.Dispose();Open();};launch.Start();}
  }
  void Log(string line){if(line==null)return;try{lock(logLock){string file=Path.Combine(data,"server.log");if(File.Exists(file)&&new FileInfo(file).Length>1000000)File.WriteAllText(file,"");File.AppendAllText(file,DateTime.Now.ToString("s")+" "+line+Environment.NewLine);}}catch{}}
- void Open(){if(!App.Running())StartServer();for(int i=0;i<25&&!App.Running();i++)Thread.Sleep(100);try{Process.Start(new ProcessStartInfo("http://127.0.0.1:"+App.Port+"/"){UseShellExecute=true});}catch{}}
+ void Open(){Open("/");}
+ void Open(string route){if(!App.Running())StartServer();for(int i=0;i<25&&!App.Running();i++)Thread.Sleep(100);try{Process.Start(new ProcessStartInfo("http://127.0.0.1:"+App.Port+route){UseShellExecute=true});}catch{}}
+ // 30 másodpercenként: ha a szerver új verziót talált, verziónként egyszer buborékértesítés.
+ void CheckUpdateNotice(){
+  try{
+   var d=App.Request("/api/desktop");object value;string version=d.TryGetValue("updateVersion",out value)?value as string:null;
+   if(string.IsNullOrEmpty(version)||version==notifiedUpdate)return;notifiedUpdate=version;
+   bool en=App.English(data);balloonTarget="/#updates";
+   icon.ShowBalloonTip(15000,App.Translate("Új CueWave-verzió érhető el",en),App.Translate("Kattints ide a részletekhez és a frissítéshez: ",en)+version,ToolTipIcon.Info);
+  }catch{}
+ }
  void StartServer(){
   if(App.Running()){Refresh();return;}if(owned!=null&&!owned.HasExited)return;
   if(!File.Exists(node)||!File.Exists(server)){MessageBox.Show(App.Translate("Hiányzik a beépített futtatókörnyezet vagy a szerver. Telepítsd újra a teljes Windows-csomagot.",App.English(data)),"CueWave");return;}
@@ -155,7 +170,7 @@ class TrayContext:ApplicationContext {
    owned=new Process{StartInfo=info};owned.OutputDataReceived+=(s,e)=>Log(e.Data);owned.ErrorDataReceived+=(s,e)=>Log(e.Data);owned.Start();owned.BeginOutputReadLine();owned.BeginErrorReadLine();state.Text=App.Translate("Szerver indítása…",App.English(data));
   }catch(Exception e){MessageBox.Show(e.Message,App.Translate("CueWave indítás",App.English(data)));}
  }
- void Refresh(){if(closing)return;bool running=App.Running(),english=App.English(data);if(menuEnglish!=english){foreach(ToolStripItem item in icon.ContextMenuStrip.Items){if(item==state||item is ToolStripSeparator)continue;if(item.Tag==null)item.Tag=item.Text;item.Text=App.Translate((string)item.Tag,english);}menuEnglish=english;}state.Text=running?(english?"● Server running · ":"● Szerver fut · ")+App.Port:(english?"○ Server stopped":"○ Szerver leállítva");icon.Text=App.DisplayName+" · "+(running?(english?"server running":"szerver fut"):(english?"server stopped":"szerver leállítva"));start.Enabled=!running;stop.Enabled=running;}
+ void Refresh(){if(closing)return;bool running=App.Running(),english=App.English(data);if(menuEnglish!=english){foreach(ToolStripItem item in icon.ContextMenuStrip.Items){if(item==state||item is ToolStripSeparator)continue;if(item.Tag==null)item.Tag=item.Text;item.Text=App.Translate((string)item.Tag,english);}menuEnglish=english;}state.Text=running?(english?"● Server running · ":"● Szerver fut · ")+App.Port:(english?"○ Server stopped":"○ Szerver leállítva");icon.Text=App.DisplayName+" · "+(running?(english?"server running":"szerver fut"):(english?"server stopped":"szerver leállítva"));start.Enabled=!running;stop.Enabled=running;if(running&&++ticks%15==0)CheckUpdateNotice();}
  protected override void ExitThreadCore(){
   if(closing)return;closing=true;timer.Stop();registered.Unregister(null);openRegistered.Unregister(null);openEvent.Dispose();App.StopServer();
   if(owned!=null){try{if(!owned.WaitForExit(2500))owned.Kill();}catch{}}

@@ -1,3 +1,16 @@
+# CueWave Beta 9 — 1.4.0-beta.9
+
+Automatic updates from GitHub. Data folder, OBS link and settings are unchanged.
+
+- New: CueWave checks GitHub Releases at startup and twice a day. When a newer version
+  exists, the dashboard shows a banner (Update now / Later / Skip this version) and the tray
+  icon shows a notification. Nothing is installed without your approval.
+- New: installed Windows editions download the installer, verify its ed25519 signature and
+  SHA-256 checksum, then update and restart silently. Portable/source runs get a download link.
+- New: Updates card in the dashboard – automatic checks on/off, Check now, all releases.
+- Renamed layouts: "macOS" → "Desktop Window", "Discord" → "Chat Card" (existing profiles keep working).
+- Fixed: Windows PowerShell 5.1 builds wrote backslashes into ZIP entry names.
+
 # CueWave Beta 8 — 1.4.0-beta.8
 
 Stability and performance update. Data folder, OBS link and settings are unchanged.
