@@ -1,9 +1,11 @@
 ﻿param([string]$Version='1.4.0-beta.8')
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
-$workspace=Split-Path -Parent (Split-Path -Parent $project)
-$release=Join-Path $workspace 'outputs/release/CueWave-Beta8'
-$stage=Join-Path $workspace ('work/streamer-pack-'+[guid]::NewGuid().ToString('N'))
+# Elrendezés: <workspace>\cuewave (forrás), <workspace>\release\CueWave-BetaN, <workspace>\promo
+$workspace=Split-Path -Parent $project
+$betaName='CueWave-Beta'+($Version -replace '^\d+\.\d+\.\d+-beta\.','')
+$release=Join-Path $workspace ('release/'+$betaName)
+$stage=Join-Path ([IO.Path]::GetTempPath()) ('cuewave-streamer-pack-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage,(Join-Path $stage 'Portable'),(Join-Path $stage 'Tab-Link/extension'),(Join-Path $stage 'Promo')|Out-Null
 $main=Join-Path $release ('CueWave-Beta-Setup-'+$Version+'.exe')
 if((Get-Item $main).VersionInfo.ProductVersion -ne $Version){throw 'Unexpected installer version'}
@@ -15,7 +17,7 @@ foreach($file in @('manifest.json','reader.js','worker.js','popup.html','popup.j
 # Beta 8-ra nem ismételtük meg, ezért nem kerül a csomagba (ne állítson valótlant).
 Copy-Item -LiteralPath (Join-Path $project 'TESTING-GUIDE.txt') -Destination (Join-Path $stage 'UTMUTATO-HU-EN.txt')
 Copy-Item -LiteralPath (Join-Path $project 'RELEASE-VERIFICATION.md') -Destination (Join-Path $stage 'ELLENORZES-VERIFICATION.md')
-Copy-Item -LiteralPath (Join-Path $workspace 'outputs/promo/CueWave-Beta8-Complete-Collection.jpg') -Destination (Join-Path $stage 'Promo')
+Copy-Item -LiteralPath (Join-Path $workspace ('promo/'+$betaName+'-Complete-Collection.jpg')) -Destination (Join-Path $stage 'Promo')
 'CUEWAVE STREAMER PACK — BETA 8
 
 MAGYAR
@@ -65,11 +67,12 @@ $files=Get-ChildItem $stage -Recurse -File
 if($files.Where({$_.Name -match '(?i)Demo'}).Count){throw 'Unexpected Demo file'}
 $prefix=$stage.TrimEnd('\')+'\'
 $files|Sort-Object FullName|ForEach-Object {(Get-FileHash $_.FullName -Algorithm SHA256).Hash+'  '+$_.FullName.Substring($prefix.Length).Replace('\','/')}|Set-Content (Join-Path $stage 'SHA256SUMS.txt') -Encoding ascii
-$pack=Join-Path $workspace ('outputs/CueWave-Streamer-Pack-'+$Version+'.zip')
-$pendingPack=Join-Path $workspace ('outputs/CueWave-Streamer-Pack-'+$Version+'-'+[guid]::NewGuid().ToString('N')+'.pending.zip')
+$pack=Join-Path $workspace ('CueWave-Streamer-Pack-'+$Version+'.zip')
+$pendingPack=Join-Path $workspace ('CueWave-Streamer-Pack-'+$Version+'-'+[guid]::NewGuid().ToString('N')+'.pending.zip')
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$pendingPack,[IO.Compression.CompressionLevel]::Optimal,$false)
 $zip=[IO.Compression.ZipFile]::OpenRead($pendingPack)
 try{$r=[IO.StreamReader]::new($zip.GetEntry('SHA256SUMS.txt').Open());$lines=$r.ReadToEnd().Trim().Split("`n");$r.Dispose();foreach($line in $lines){$parts=$line.Trim().Split(@('  '),2,[StringSplitOptions]::None);$entry=$zip.GetEntry($parts[1]);if(-not $entry){throw 'Missing entry'};$stream=$entry.Open();$sha=[Security.Cryptography.SHA256]::Create();$hash=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','');$stream.Dispose();$sha.Dispose();if($hash -ne $parts[0]){throw 'Hash mismatch'}};Write-Output ('PASS: full-only Streamer Pack; '+$lines.Count+' file hashes verified.')}finally{$zip.Dispose()}
 Move-Item -LiteralPath $pendingPack -Destination $pack -Force
+Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output $pack
 
