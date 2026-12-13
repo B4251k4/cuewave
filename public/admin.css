@@ -289,7 +289,14 @@ input[type=password] { width:100%; min-width:0; min-height:42px; margin-top:8px;
 #save-all{border:1px solid #8ae9c9;border-radius:10px;background:#62dfba;color:#10251d;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #62dfba12}#save-all:hover{background:#82ebca}#save-all:disabled{opacity:.55;cursor:wait}
 
 /* Frissítési értesítés */
-.update-banner { margin:0 0 24px; padding:18px 20px; border:1px solid var(--accent); border-radius:14px; background:linear-gradient(135deg,#14302a,#121b22 70%); box-shadow:0 8px 30px #0004; }
+/* Lebegő kártya a jobb alsó sarokban: görgetéstől függetlenül mindig látszik. */
+.update-banner { position:fixed; right:24px; bottom:24px; z-index:20; width:min(440px,calc(100vw - 48px)); max-height:calc(100vh - 48px); overflow:auto; margin:0; padding:18px 20px; border:1px solid var(--accent); border-radius:14px; background:linear-gradient(135deg,#14302a,#121b22 70%); box-shadow:0 18px 60px #000a,0 0 0 4px #62dfba22; animation:update-in .45s cubic-bezier(.22,.75,.22,1); }
+.update-banner .update-icon { animation:update-pulse 2.4s ease-in-out 3; }
+@keyframes update-in { from { opacity:0; transform:translateY(24px) scale(.97); } to { opacity:1; transform:none; } }
+@keyframes update-pulse { 0%,100% { box-shadow:0 0 0 0 #62dfba66; } 50% { box-shadow:0 0 0 10px #62dfba00; } }
+@media (prefers-reduced-motion:reduce) { .update-banner,.update-banner .update-icon { animation:none; } }
+@media (max-width:700px) { .update-banner { right:12px; left:12px; bottom:12px; width:auto; } }
+#toast { z-index:30; }
 .update-main { display:flex; align-items:center; gap:14px; }
 .update-icon { display:inline-grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border-radius:50%; background:var(--accent); color:#0d2b21; font-size:20px; font-weight:700; }
 .update-main strong { font-size:15px; }
