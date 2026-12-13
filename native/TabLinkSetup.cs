@@ -6,15 +6,15 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic;
 
-[assembly: AssemblyVersion("1.4.0.9")]
-[assembly: AssemblyFileVersion("1.4.0.9")]
-[assembly: AssemblyInformationalVersion("1.4.0-beta.9")]
+[assembly: AssemblyVersion("1.4.0.10")]
+[assembly: AssemblyFileVersion("1.4.0.10")]
+[assembly: AssemblyInformationalVersion("1.4.0-beta.10")]
 [assembly: AssemblyTitle("CueWave Tab Link Beta Setup")]
 [assembly: AssemblyProduct("CueWave Tab Link Beta")]
 [assembly: AssemblyCompany("CueWave")]
 
 static class TabLinkSetup {
- internal const string Version="1.4.0-beta.9";
+ internal const string Version="1.4.0-beta.10";
  internal static readonly string Target=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","CueWave Tab Link","extension");
  internal static readonly string[] Files={"manifest.json","reader.js","worker.js","popup.html","popup.js","popup.css","icon.png"};
  [STAThread] static int Main(string[] args){

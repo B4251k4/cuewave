@@ -1,4 +1,4 @@
-# CueWave Beta 1.4.0-beta.9
+# CueWave Beta 1.4.0-beta.10
 
 Tesztelői béta kiadás. Az indításhoz és hibajelentéshez lásd a mellékelt TESTING-GUIDE.txt fájlt. Egyetlen teljes kiadás terjeszthető a Streamer Packben. A tartós adatmappák és futtatható fájlok nevei változatlanok, így a frissítés megőrzi a meglévő beállításokat.
 
@@ -6,13 +6,13 @@ Helyben futó, magyar–angol kezelőfelületű „most szól” widget OBS Brow
 
 ## Nyelv és beépített Súgó / Language and Help
 
-A fejléc Magyar/English választója a webes felület, alapértelmezett widgetfeliratok és tálcamenü nyelvét állítja. A választás újraindítás után is megmarad. A telepítőben külön nyelvválasztó van. A saját dalcímek, profil- és jelenetnevek, valamint egyéni üresállapot-szövegek változatlanok maradnak. A fejléc vagy oldalsáv Súgó/Help gombja 14 magyar–angol beállítási témát nyit meg.
+A fejléc nyelvválasztója (magyar, English, Deutsch, Español, Português (Brasil), Français) a webes felület, a Súgó, az alapértelmezett widgetfeliratok és a tálcamenü nyelvét állítja. A választás újraindítás után is megmarad. A telepítőben külön nyelvválasztó van. A saját dalcímek, profil- és jelenetnevek, valamint egyéni üresállapot-szövegek változatlanok maradnak. A Súgó 15 témája minden nyelven elérhető. A magyar és angol szöveg a mérvadó; a többi fordítás forrása az `i18n/` mappa, beépítése: `node scripts/import-translations.mjs i18n`.
 
-**English:** Choose English in the header for the dashboard, default widget labels and tray menu. The preference survives restarts. The Windows installer also has a language selector. Open Help from the header or sidebar for complete English setup instructions, including Spotify, Windows players, OBS/LAN, WebSocket scene profiles, appearance, idle state and troubleshooting.
+**English:** The header language picker (Hungarian, English, German, Spanish, Brazilian Portuguese, French) sets the language of the dashboard, Help, default widget labels and tray menu. The preference survives restarts. The Windows installer also has a language selector. All 15 Help topics are available in every language. Translation sources live in `i18n/`; rebuild the generated files with `node scripts/import-translations.mjs i18n`. Corrections from native speakers are welcome.
 
 ## Windows-telepítő és tálcaikon
 
-A kész Windows x64 kiadáshoz nem kell külön Node.js. Futtasd a `CueWave-Beta-Setup-1.4.0-beta.9.exe` telepítőt. Felhasználónként, rendszergazdai jog nélkül települ a `%LOCALAPPDATA%\Programs\CueWave` mappába. Windows 10/11 x64 és a rendszer .NET Framework 4.x összetevője szükséges. A csomag helyben készült, digitálisan nincs aláírva.
+A kész Windows x64 kiadáshoz nem kell külön Node.js. Futtasd a `CueWave-Beta-Setup-1.4.0-beta.10.exe` telepítőt. Felhasználónként, rendszergazdai jog nélkül települ a `%LOCALAPPDATA%\Programs\CueWave` mappába. Windows 10/11 x64 és a rendszer .NET Framework 4.x összetevője szükséges. A csomag helyben készült, digitálisan nincs aláírva.
 
 Frissítéskor a CueWave-adatmappában tárolt profilok, Spotify-kapcsolat, OBS-beállítások és overlay-kulcs megmaradnak. A telepítő egy másik helyen futó azonos kiadás beállításait is átveheti, ha a cél adatmappa üres. Az eltávolító megtartja a személyes adatokat.
 
@@ -151,7 +151,7 @@ The extension is an unpacked beta, not a Web Store package. See Help → Browser
 
 ## Tab Link gyors-előkészítő
 
-A külön CueWave-Tab-Link-Setup-1.4.0-beta.9.exe a bővítmény hét futtatási fájlját egy állandó, felhasználói mappába telepíti vagy frissíti. A Chrome/Edge Fejlesztői mód és Load unpacked betöltése továbbra is kézi lépés; a segéd nem módosít böngészőprofilt vagy házirendet. Magyar–angol lépésenkénti felületet és másolható útvonalakat ad. Forrása: native/TabLinkSetup.cs; készítés: scripts/build-tab-link-setup.ps1, új BuildRoot és ReleaseRoot argumentummal. A --extract-test kapcsoló elkülönített kibontási próbára, a --preview-test a felület ablak nélküli renderelésére szolgál.
+A külön CueWave-Tab-Link-Setup-1.4.0-beta.10.exe a bővítmény hét futtatási fájlját egy állandó, felhasználói mappába telepíti vagy frissíti. A Chrome/Edge Fejlesztői mód és Load unpacked betöltése továbbra is kézi lépés; a segéd nem módosít böngészőprofilt vagy házirendet. Magyar–angol lépésenkénti felületet és másolható útvonalakat ad. Forrása: native/TabLinkSetup.cs; készítés: scripts/build-tab-link-setup.ps1, új BuildRoot és ReleaseRoot argumentummal. A --extract-test kapcsoló elkülönített kibontási próbára, a --preview-test a felület ablak nélküli renderelésére szolgál.
 
 
 ## Licenc / License

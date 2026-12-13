@@ -1,5 +1,6 @@
 import {recommendedCanvas} from '/obs-canvas.js';
 import {setLanguage,t,getLanguage} from '/i18n.js';
+import {localeOf} from '/languages.js';
 const $=s=>document.querySelector(s);let admin,settings,clientSaveTimer,clientDirty=false,clientSave=Promise.resolve(),addressSave=Promise.resolve(),addressDirty=false,saveTimer,saveSequence=0,savedSequence=0,toastTimer,previewMetrics,statusTimer,shuttingDown=false,obsDraft=[],obsSavedRules='',obsSceneSignature='',mediaSignature='';
 function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,5000);}
 async function api(p,b){const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),keepalive:['/api/spotify-config','/api/overlay-address'].includes(p)});const d=await r.json();if(!r.ok)throw Error(d.error||'Kapcsolódási hiba');return d;}
@@ -127,7 +128,7 @@ async function saveObs(force=false){
  try{const result=await api('/api/obs',value);admin.obs=result.obs;obsSavedRules=JSON.stringify(result.obs.rules);renderRules();$('#obs-password').value='';$('#obs-password').placeholder=result.obs.hasPassword?'Mentett jelszó · üresen hagyva megmarad':'OBS WebSocket-jelszó';renderObsStatus(result.obs);toast('OBS-beállítások mentve.');}catch(e){toast(e.message);if(force===true)throw e;}
 }
 $('#profile-select').onchange=()=>profileAction('activate',{id:$('#profile-select').value});
-$('#profile-create').onclick=()=>{const current=admin.profiles.items.find(p=>p.id===admin.profiles.activeId).name;const typed=$('#profile-name').value.trim();profileAction('create',{name:typed===current?typed+(getLanguage()==='en'?' copy':' másolat'):typed});};
+$('#profile-create').onclick=()=>{const current=admin.profiles.items.find(p=>p.id===admin.profiles.activeId).name;const typed=$('#profile-name').value.trim();profileAction('create',{name:typed===current?typed+' '+t('másolat'):typed});};
 $('#profile-rename').onclick=()=>profileAction('rename',{id:admin.profiles.activeId,name:$('#profile-name').value});
 $('#profile-delete').onclick=()=>{if(confirm(t('Törlöd a kiválasztott profilt? Az OBS-jelenethez rendelt profilok előbb leválasztandók.')))profileAction('delete',{id:admin.profiles.activeId});};
 $('#profile-export').onclick=async e=>{e.preventDefault();if(admin.capabilities?.profileSharing===false)return;try{await pendingSave();location.href=$('#profile-export').href;}catch(err){toast(err.message);}};
@@ -176,7 +177,7 @@ init().catch(e=>{$('#status').textContent=e.message;toast(e.message);});
 
 $('#save-all').onclick=async()=>{
  const button=$('#save-all');button.disabled=true;$('main').inert=true;$('#save-all-status').textContent=t('Teljes mentés és ellenőrzés…');
- try{await pendingSave();await saveObs(true);const result=await api('/api/save-all',{key:admin.key});$('#save-all-status').textContent=t('Lemezről ellenőrzött teljes mentés: ')+new Date(result.savedAt).toLocaleString(getLanguage()==='en'?'en-GB':'hu-HU');$('#save-state').textContent=t('✓ Minden változás mentve');}
+ try{await pendingSave();await saveObs(true);const result=await api('/api/save-all',{key:admin.key});$('#save-all-status').textContent=t('Lemezről ellenőrzött teljes mentés: ')+new Date(result.savedAt).toLocaleString(localeOf(getLanguage()));$('#save-state').textContent=t('✓ Minden változás mentve');}
  catch(e){$('#save-all-status').textContent=t('A teljes mentés sikertelen: ')+t(e.message);toast(e.message);}
  finally{$('main').inert=false;button.disabled=false;}
 };
@@ -197,7 +198,7 @@ function renderUpdate(u){
  }
  const busy=updatingFrom||u.busy;$('#update-install').disabled=!!busy;$('#update-skip').disabled=!!busy;$('#update-later').disabled=!!busy;
  $('#update-progress').textContent=u.busy?t(updateBusy[u.busy]||''):updatingFrom?t(updateBusy.install):(u.error&&u.available?t(u.error):'');
- const when=u.checkedAt?new Date(u.checkedAt).toLocaleString(getLanguage()==='en'?'en-GB':'hu-HU'):'';
+ const when=u.checkedAt?new Date(u.checkedAt).toLocaleString(localeOf(getLanguage())):'';
  $('#update-status').textContent=u.checking?t('Frissítések keresése…'):u.error?t(u.error):latest?(u.available?t('Új verzió érhető el:')+' '+latest.version:t('Kihagyott verzió:')+' '+latest.version):u.checkedAt?t('A CueWave naprakész.')+' '+t('Utolsó ellenőrzés:')+' '+when:t('Még nem történt ellenőrzés.');
 }
 $('#update-check').addEventListener('click',async()=>{

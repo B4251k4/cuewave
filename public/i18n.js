@@ -1,5 +1,6 @@
 import {translate} from '/strings.js';
 import {renderHelp} from '/help.js';
+import {LANGUAGES,normalizeLanguage,localeOf} from '/languages.js';
 let language='hu',observer,queued=false;
 const textStates=new WeakMap(),attributeStates=new WeakMap();
 // Application content must never translate user-supplied names or player metadata.
@@ -19,9 +20,11 @@ function localize(){
   for(const key of ['placeholder','title','aria-label'])if(el.hasAttribute(key)){const value=el.getAttribute(key);let state=states[key];if(!state||value!==state.rendered)state={source:value};state.rendered=t(state.source);if(value!==state.rendered)el.setAttribute(key,state.rendered);states[key]=state;}
   attributeStates.set(el,states);
  }
- document.documentElement.lang=language;document.title=language==='en'?'CueWave Beta • Music on screen':'CueWave Beta • Zene a képen';
+ document.documentElement.lang=localeOf(language).slice(0,2);document.title=t('CueWave Beta • Zene a képen');
  observer??=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(localize);}});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
 }
 export function setLanguage(value){
- language=value==='en'?'en':'hu';const picker=document.querySelector('#language');if(picker)picker.value=language;renderHelp(language);localize();document.dispatchEvent(new Event('cuewave-language'));
+ language=normalizeLanguage(value);const picker=document.querySelector('#language');
+ if(picker&&picker.options.length!==LANGUAGES.length)picker.replaceChildren(...LANGUAGES.map(l=>new Option(l.name,l.code)));
+ if(picker)picker.value=language;renderHelp(language);localize();document.dispatchEvent(new Event('cuewave-language'));
 }

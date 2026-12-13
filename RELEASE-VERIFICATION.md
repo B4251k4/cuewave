@@ -1,18 +1,15 @@
-# CueWave Beta 8 verification
+# CueWave Beta 10 verification
 
 2026-12-13, Windows x64.
-- 42/42 automated tests passed.
-- Isolated server run (separate data folder) with the rebuilt CueWave-Media.exe: the Windows
-  source detected live Spotify desktop playback; `/api/state` returned ~1 KB with a
-  `/api/cover/…` URL, the cover endpoint returned the image (HTTP 200), ETag revalidation
-  of static files returned 304.
-- Track-change animation measured in a browser in demo mode: the old track fades to 0 opacity
-  and only then is replaced (Beta 7 code: jumped to 0 instantly, no exit animation).
-- Packaged ZIP started with its bundled Node.js runtime on isolated data and served the
-  fixed files.
-- The installer itself was not run on this machine (it would install over the live copy).
-  Physical reboot and OBS field tests were not repeated for this build.
+- 50/50 automated tests passed. New language tests: every UI string, message template and
+  Help topic exists in de/es/pt/fr; placeholders and leading/trailing spaces match; Help HTML
+  tag structure equals English; language lists match in dashboard, server and tray app.
+- Browser check of the dashboard in all six languages: no untranslated Hungarian UI text
+  (one missing aria-label found and fixed); German and French layouts checked visually.
+- Tray app and installer compiled with the generated translations.
+- Translations are machine-made (Claude); native-speaker review is recommended.
+- Automatic update (beta.9 feature): signature verification tested with unit tests and the real
+  release key; an end-to-end update on a real installation needs a public repository.
 - Data folder/checkpoint contains credentials: never include it in a streamer handoff.
 
 Unsigned beta installer. Extension permissions and OBS canvas setup remain manual.
-Beta 7 verification history: see the Beta 7 release folder.

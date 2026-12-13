@@ -1,5 +1,6 @@
 import {translate} from '/strings.js';
 import {recommendedCanvas} from '/obs-canvas.js';
+import {normalizeLanguage,localeOf} from '/languages.js';
 const $=s=>document.querySelector(s),player=$('#player'),key=new URLSearchParams(location.search).get('key');
 let requestedCover;
 const circuitPath=$('#circuit-path'),circuitLength=circuitPath.getTotalLength();
@@ -37,7 +38,7 @@ $('#cover').onload=tintFromCover;
 $('#cover').onerror=()=>{$('#cover').removeAttribute('src');};
 async function update(data){
  config=data.settings;forcedHidden=!!data.forcedHidden;const t=data.track,id=t?.id||'idle',different=lastId!==id;
- language=data.language==='en'?'en':'hu';document.documentElement.lang=language;document.title='CueWave Beta • OBS overlay';player.setAttribute('aria-label',tr('Aktuális zene'));
+ language=normalizeLanguage(data.language);document.documentElement.lang=localeOf(language).slice(0,2);document.title='CueWave Beta • OBS overlay';player.setAttribute('aria-label',tr('Aktuális zene'));
  // Dalváltáskor a kilépő animáció alatt a 100 ms-os ütemező visibility() hívása korábban
  // azonnal visszahozta (és megszakította) a RÉGI dalt, így az „előző kimegy, új bejön”
  // effekt sosem működött. A switching zár ezt megakadályozza.
@@ -48,8 +49,8 @@ async function update(data){
  player.classList.toggle('no-duration',!!t&&!t.duration);
  player.classList.toggle('paused',!t?.playing);
  $('#title').textContent=t?.title||(config.idleTitle==='Most csend van'?tr(config.idleTitle):config.idleTitle);$('#artist').textContent=t?.artist||(['Indíts el egy zenét a Spotifyban','Indíts el egy zenét'].includes(config.idleArtist)?tr(config.idleArtist):config.idleArtist);
- if(data.mode==='demo'&&language==='en')$('#artist').textContent=$('#artist').textContent.replace(/ • bemutató$/,' • sample');
- const source=data.source?.name||'SPOTIFY';$('#source').textContent=data.mode==='demo'?(language==='en'?'DEMO • SAMPLE DATA':'DEMO • BEMUTATÓ'):(t?.playing?source+(language==='en'?' • NOW PLAYING':' • MOST SZÓL'):source);
+ if(data.mode==='demo')$('#artist').textContent=$('#artist').textContent.replace(/ • bemutató$/,' • '+tr('bemutató'));
+ const source=data.source?.name||'SPOTIFY';$('#source').textContent=data.mode==='demo'?tr('DEMO • BEMUTATÓ'):(t?.playing?source+' • '+tr('MOST SZÓL'):source);
  const cover=t?(t.cover||''):'/cuewave-logo.svg';$('#cover').alt=t?tr('Albumborító'):'CueWave';player.classList.toggle('idle',!t);
  if(($('#cover').getAttribute('src')||'')!==cover){$('#cover').crossOrigin='anonymous';if(cover)$('#cover').src=cover;else $('#cover').removeAttribute('src');$('#backdrop').style.backgroundImage=cover?'url('+JSON.stringify(cover)+')':'none';}
  else if(config.magic&&$('#cover').complete&&$('#cover').naturalWidth)tintFromCover();

@@ -12,7 +12,7 @@ $BuildRoot=[IO.Path]::GetFullPath($BuildRoot);$ReleaseRoot=[IO.Path]::GetFullPat
 $payload=Join-Path $BuildRoot 'payload';New-Item -ItemType Directory -Force $payload,$ReleaseRoot,(Join-Path $payload 'app/native'),(Join-Path $payload 'runtime') | Out-Null
 $framework='C:\Windows\Microsoft.NET\Framework64\v4.0.30319';$compiler=Join-Path $framework 'csc.exe'
 if(-not(Test-Path -LiteralPath $compiler)){throw 'The .NET Framework C# compiler is required on the build machine.'}
-$versionSource=Join-Path $ProjectRoot 'native/VersionInfo.cs'
+$versionSource=Join-Path $ProjectRoot 'native/VersionInfo.cs';$translationsSource=Join-Path $ProjectRoot 'native/Translations.cs'
 Add-Type -AssemblyName System.Drawing
 $bitmap=New-Object Drawing.Bitmap(128,128);$graphics=[Drawing.Graphics]::FromImage($bitmap);$graphics.SmoothingMode=[Drawing.Drawing2D.SmoothingMode]::AntiAlias;$graphics.Clear([Drawing.Color]::FromArgb(14,24,28))
 $brush=New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(98,223,186));$pen=New-Object Drawing.Pen($brush,12);$pen.StartCap=[Drawing.Drawing2D.LineCap]::Round;$pen.EndCap=[Drawing.Drawing2D.LineCap]::Round
@@ -25,9 +25,9 @@ $mediaExe=Join-Path $BuildRoot 'CueWave-Media.exe'
 if($LASTEXITCODE){throw 'Media helper build failed.'}
 $common=@('/nologo','/target:winexe','/platform:x64',"/win32icon:$iconPath","/r:$framework\System.Windows.Forms.dll","/r:$framework\System.Drawing.dll","/r:$framework\System.Web.Extensions.dll","/r:$framework\System.IO.Compression.dll","/r:$framework\System.IO.Compression.FileSystem.dll","/r:$framework\Microsoft.CSharp.dll")
 $traySource=Join-Path $ProjectRoot 'native/TrayApp.cs';$setupSource=Join-Path $ProjectRoot 'native/Setup.cs'
-& $compiler @common /main:App "/out:$(Join-Path $payload ($ProductName+'.exe'))" $traySource $versionSource
+& $compiler @common /main:App "/out:$(Join-Path $payload ($ProductName+'.exe'))" $traySource $translationsSource $versionSource
 if($LASTEXITCODE){throw 'Tray application build failed.'}
-& $compiler @common /main:Setup "/out:$(Join-Path $payload 'Uninstall.exe')" $traySource $setupSource $versionSource
+& $compiler @common /main:Setup "/out:$(Join-Path $payload 'Uninstall.exe')" $traySource $translationsSource $setupSource $versionSource
 if($LASTEXITCODE){throw 'Uninstaller build failed.'}
 foreach($file in @('server.mjs','settings.mjs','profiles.mjs','media.mjs','obs.mjs','persistence.mjs','browser.mjs','updates.mjs','package.json','README.md','RELEASE-NOTES.md','TESTING-GUIDE.txt')){if(Test-Path -LiteralPath (Join-Path $ProjectRoot $file)){Copy-Item -LiteralPath (Join-Path $ProjectRoot $file) -Destination (Join-Path $payload 'app') -Force}}
 @{name=$Edition}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $payload 'app/edition.json') -Encoding ascii
@@ -43,7 +43,7 @@ cd /d "%~dp0"
 start "" "CueWave.exe"
 '@ -replace 'CueWave.exe',($ProductName+'.exe') | Set-Content -LiteralPath (Join-Path $payload 'start.cmd') -Encoding ascii
 @'
-__DISPLAY_NAME__ 1.4.0-beta.9 - Windows x64
+__DISPLAY_NAME__ 1.4.0-beta.10 - Windows x64
 
 BETA TEST RELEASE / TESZTKIADAS
 Read app/TESTING-GUIDE.txt before testing. / Kezdes: app/TESTING-GUIDE.txt.
@@ -61,10 +61,10 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [AppContext]::SetSwitch('Switch.System.IO.Compression.ZipFile.UseBackslash',$false) # Windows PowerShell 5.1: szabványos '/' a zip-bejegyzésekben
 $payloadZip=Join-Path $BuildRoot 'payload.zip';if(Test-Path -LiteralPath $payloadZip){Remove-Item -LiteralPath $payloadZip}
 [IO.Compression.ZipFile]::CreateFromDirectory($payload,$payloadZip,[IO.Compression.CompressionLevel]::Optimal,$false)
-$setup=Join-Path $ReleaseRoot ($PackageName+'-Setup-1.4.0-beta.9.exe')
-& $compiler @common /main:Setup "/resource:$payloadZip,payload.zip" "/out:$setup" $traySource $setupSource $versionSource
+$setup=Join-Path $ReleaseRoot ($PackageName+'-Setup-1.4.0-beta.10.exe')
+& $compiler @common /main:Setup "/resource:$payloadZip,payload.zip" "/out:$setup" $traySource $translationsSource $setupSource $versionSource
 if($LASTEXITCODE){throw 'Installer build failed.'}
-Copy-Item -LiteralPath $payloadZip -Destination (Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.9-Windows-x64.zip')) -Force
-$hash=[ordered]@{};foreach($file in @($setup,(Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.9-Windows-x64.zip')))){$hash[[IO.Path]::GetFileName($file)]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
+Copy-Item -LiteralPath $payloadZip -Destination (Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.10-Windows-x64.zip')) -Force
+$hash=[ordered]@{};foreach($file in @($setup,(Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.10-Windows-x64.zip')))){$hash[[IO.Path]::GetFileName($file)]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
 $hash | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $ReleaseRoot ($PackageName+'-SHA256.json')) -Encoding utf8
 Write-Output "Built: $setup"

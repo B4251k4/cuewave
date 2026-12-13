@@ -1,3 +1,14 @@
+# CueWave Beta 10 — 1.4.0-beta.10
+
+Six languages. Data folder, OBS link and settings are unchanged.
+
+- New languages: Deutsch, Español, Português (Brasil) and Français, next to Magyar and English.
+  The dashboard, built-in Help (15 topics), widget labels, tray menu and installer all follow
+  the selected language. Missing translations fall back to English instead of Hungarian.
+- New Help topic: Automatic updates.
+- Language files: `public/lang/<code>.js` and `native/Translations.cs`, generated with
+  `scripts/import-translations.mjs`; tests check completeness, placeholders and Help HTML structure.
+
 # CueWave Beta 9 — 1.4.0-beta.9
 
 Automatic updates from GitHub. Data folder, OBS link and settings are unchanged.

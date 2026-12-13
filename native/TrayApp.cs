@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using Microsoft.Win32;
 
 static class App {
- internal const string Version="1.4.0-beta.9";
+ internal const string Version="1.4.0-beta.10";
  internal const string ProductName="CueWave", DisplayName="CueWave Beta", Edition="full";
  internal const int DefaultPort=3080;
 
@@ -21,17 +21,21 @@ static class App {
  internal static readonly string EventName="Local\\"+ProductName+".Tray.Stop."+Environment.UserName;
  internal static readonly string OpenEventName="Local\\"+ProductName+".Tray.Open."+Environment.UserName;
  internal static readonly string MutexName="Local\\"+ProductName+".Tray."+Environment.UserName;
- internal static bool English(string data){try{var value=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(data,"ui.json")));return value.ContainsKey("language")&&(string)value["language"]=="en";}catch{return false;}}
- internal static void SaveLanguage(string data,bool english){
+ internal static readonly string[] LanguageCodes={"hu","en","de","es","pt","fr"};
+ internal static readonly string[] LanguageNames={"Magyar","English","Deutsch","Español","Português (Brasil)","Français"};
+ internal static string Language(string data){try{var value=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(data,"ui.json")));string code=value.ContainsKey("language")?value["language"] as string:null;return Array.IndexOf(LanguageCodes,code)>=0?code:"hu";}catch{return "hu";}}
+ internal static void SaveLanguage(string data,string language){
   string file=Path.Combine(data,"ui.json");var serializer=new JavaScriptSerializer();Dictionary<string,object> value=new Dictionary<string,object>();
   if(File.Exists(file)){try{value=serializer.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));}catch{if(!File.Exists(file+".bak"))throw;value=serializer.Deserialize<Dictionary<string,object>>(File.ReadAllText(file+".bak"));File.Copy(file,file+".corrupt-"+Guid.NewGuid().ToString("N"));}}
   else if(File.Exists(file+".bak"))value=serializer.Deserialize<Dictionary<string,object>>(File.ReadAllText(file+".bak"));
-  if(value==null)throw new IOException("Invalid CueWave settings");value["language"]=english?"en":"hu";byte[] bytes=Encoding.UTF8.GetBytes(serializer.Serialize(value));string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+  if(value==null)throw new IOException("Invalid CueWave settings");value["language"]=Array.IndexOf(LanguageCodes,language)>=0?language:"hu";byte[] bytes=Encoding.UTF8.GetBytes(serializer.Serialize(value));string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
   using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){output.Write(bytes,0,bytes.Length);output.Flush(true);}
   if(File.Exists(file))File.Replace(temp,file,null);else File.Move(temp,file);File.Copy(file,file+".bak",true);
  }
- internal static string Translate(string text,bool english){
-  if(!english)return text;string value;return EnglishText.TryGetValue(text,out value)?value:text;
+ // Magyar forrásszöveg -> angol -> (Translations.cs) a kért nyelv; hiányzó fordításnál angol.
+ internal static string Translate(string text,string language){
+  if(language==null||language=="hu")return text;string english;if(!EnglishText.TryGetValue(text,out english))english=text;if(language=="en")return english;
+  Dictionary<string,string> table;string local;return Translations.Tables.TryGetValue(language,out table)&&table.TryGetValue(english,out local)?local:english;
  }
  static readonly Dictionary<string,string> EnglishText=new Dictionary<string,string>{
   {"Kezelőfelület megnyitása","Open dashboard"},{"Szerver indítása","Start server"},{"Szerver leállítása","Stop server"},{"Szerver újraindítása","Restart server"},{"Indítás a Windowszal","Start with Windows"},{"Adatmappa és napló","Data folder and log"},{"Kilépés és szerver leállítása","Exit and stop server"},
@@ -39,7 +43,9 @@ static class App {
   {"A szerver leállítása és a program telepítése…","Stopping the server and installing CueWave…"},{"Szerver indítása…","Starting server…"},{"Telepítés kész. A beállítások az alkalmazás frissítésekor is megmaradnak.","Installation complete. Your settings are preserved during updates."},{"A telepítés nem fejeződött be.","Installation did not complete."},
   {"Hiányzik a beépített futtatókörnyezet vagy a szerver. Telepítsd újra a teljes Windows-csomagot.","The bundled runtime or server is missing. Reinstall the complete Windows package."},{"Automatikus indítás","Start with Windows"},{"CueWave indítás","Starting CueWave"},{"CueWave telepítő","CueWave installer"},
   {"A korábbi CueWave folyamat még fut. Zárd be az alkalmazást a tálcaikon menüjéből, és próbáld újra.","An earlier CueWave process is still running. Exit the app from its tray menu and try again."},
-  {"Frissítések keresése","Check for updates"},{"Új CueWave-verzió érhető el","A new CueWave version is available"},{"Kattints ide a részletekhez és a frissítéshez: ","Click here for details and to update: "},{"CueWave frissítve","CueWave updated"},{"Telepített verzió: ","Installed version: "}
+  {"Frissítések keresése","Check for updates"},{"Új CueWave-verzió érhető el","A new CueWave version is available"},{"Kattints ide a részletekhez és a frissítéshez: ","Click here for details and to update: "},{"CueWave frissítve","CueWave updated"},{"Telepített verzió: ","Installed version: "},
+  {"Szerver fut","Server running"},{"Szerver leállítva","Server stopped"},{"szerver fut","server running"},{"szerver leállítva","server stopped"},{"A zenéd is a műsor része.","Your music is part of the show."},{"Beépített futtatókörnyezet, tálcaikon és helyi OBS-overlay.","Bundled runtime, tray icon and local OBS overlay."},{"Telepítési hely: ","Install location: "},{"Telepítő","Installer"},{"Nyelv","Language"},
+  {"Eltávolítod a CueWave alkalmazást?\nA személyes beállítások és a Spotify-csatlakozás az adatmappában megmaradnak.","Uninstall CueWave?\nYour personal settings and Spotify connection will remain in the data folder."},{"CueWave eltávolítása","Uninstall CueWave"},{"A CueWave frissítése nem sikerült.","The CueWave update could not be installed."},{"Töltsd le kézzel a telepítőt: ","Download the installer manually: "},{"CueWave frissítés","CueWave update"},{"Eltérő Windows-adatnézet. Indítsd a telepítőt a Windows Intézőből.","Different Windows data view. Launch this installer from File Explorer."}
  };
  [STAThread] static int Main(string[] args){
   try{
@@ -118,7 +124,7 @@ class TrayContext:ApplicationContext {
  readonly string root,data,server,node;
  readonly object logLock=new object();
  Process owned;bool closing=false;int ticks=0;string notifiedUpdate="";string balloonTarget="/";
- bool? menuEnglish;
+ string menuLanguage;
  public TrayContext(string[] args){
   root=AppDomain.CurrentDomain.BaseDirectory;
   data=App.ResolveData(Environment.GetEnvironmentVariable("CUEWAVE_DATA"));
@@ -135,7 +141,7 @@ class TrayContext:ApplicationContext {
   menu.Items.Add(new ToolStripSeparator());
   autorun=new ToolStripMenuItem("Indítás a Windowszal"){CheckOnClick=true};using(var key=Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Run"))autorun.Checked=key!=null&&key.GetValue(App.ProductName)!=null;
   if(autorun.Checked)App.SetAutorun(true);
-  autorun.CheckedChanged+=(s,e)=>{try{App.SetAutorun(autorun.Checked);}catch(Exception error){MessageBox.Show(error.Message,App.Translate("Automatikus indítás",App.English(data)));}};menu.Items.Add(autorun);
+  autorun.CheckedChanged+=(s,e)=>{try{App.SetAutorun(autorun.Checked);}catch(Exception error){MessageBox.Show(error.Message,App.Translate("Automatikus indítás",App.Language(data)));}};menu.Items.Add(autorun);
   menu.Items.Add("Adatmappa és napló",null,(s,e)=>Process.Start(new ProcessStartInfo(data){UseShellExecute=true}));
   menu.Items.Add("Frissítések keresése",null,(s,e)=>Open("/#updates"));
   icon.BalloonTipClicked+=(s,e)=>Open(balloonTarget);
@@ -146,7 +152,7 @@ class TrayContext:ApplicationContext {
   openEvent=new EventWaitHandle(false,EventResetMode.AutoReset,App.OpenEventName);openRegistered=ThreadPool.RegisterWaitForSingleObject(openEvent,(s,t)=>{try{dispatch.BeginInvoke((Action)(()=>Open()));}catch{}},null,-1,false);
   timer=new System.Windows.Forms.Timer {Interval=2000};timer.Tick+=(s,e)=>Refresh();timer.Start();
   StartServer();
-  if(Array.IndexOf(args,"--updated")>=0){bool en=App.English(data);balloonTarget="/#updates";icon.ShowBalloonTip(8000,App.Translate("CueWave frissítve",en),App.Translate("Telepített verzió: ",en)+App.Version,ToolTipIcon.Info);}
+  if(Array.IndexOf(args,"--updated")>=0){string en=App.Language(data);balloonTarget="/#updates";icon.ShowBalloonTip(8000,App.Translate("CueWave frissítve",en),App.Translate("Telepített verzió: ",en)+App.Version,ToolTipIcon.Info);}
   if(Array.IndexOf(args,"--quiet")<0){var launch=new System.Windows.Forms.Timer{Interval=900};launch.Tick+=(s,e)=>{launch.Stop();launch.Dispose();Open();};launch.Start();}
  }
  void Log(string line){if(line==null)return;try{lock(logLock){string file=Path.Combine(data,"server.log");if(File.Exists(file)&&new FileInfo(file).Length>1000000)File.WriteAllText(file,"");File.AppendAllText(file,DateTime.Now.ToString("s")+" "+line+Environment.NewLine);}}catch{}}
@@ -157,20 +163,20 @@ class TrayContext:ApplicationContext {
   try{
    var d=App.Request("/api/desktop");object value;string version=d.TryGetValue("updateVersion",out value)?value as string:null;
    if(string.IsNullOrEmpty(version)||version==notifiedUpdate)return;notifiedUpdate=version;
-   bool en=App.English(data);balloonTarget="/#updates";
+   string en=App.Language(data);balloonTarget="/#updates";
    icon.ShowBalloonTip(15000,App.Translate("Új CueWave-verzió érhető el",en),App.Translate("Kattints ide a részletekhez és a frissítéshez: ",en)+version,ToolTipIcon.Info);
   }catch{}
  }
  void StartServer(){
   if(App.Running()){Refresh();return;}if(owned!=null&&!owned.HasExited)return;
-  if(!File.Exists(node)||!File.Exists(server)){MessageBox.Show(App.Translate("Hiányzik a beépített futtatókörnyezet vagy a szerver. Telepítsd újra a teljes Windows-csomagot.",App.English(data)),"CueWave");return;}
+  if(!File.Exists(node)||!File.Exists(server)){MessageBox.Show(App.Translate("Hiányzik a beépített futtatókörnyezet vagy a szerver. Telepítsd újra a teljes Windows-csomagot.",App.Language(data)),"CueWave");return;}
   try{
    var info=new ProcessStartInfo(node,"\""+server+"\""){WorkingDirectory=Path.GetDirectoryName(server),UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,RedirectStandardOutput=true,RedirectStandardError=true};
    info.EnvironmentVariables["CUEWAVE_DATA"]=data;info.EnvironmentVariables["CUEWAVE_DESKTOP"]="1";info.EnvironmentVariables["PORT"]=App.Port.ToString();
-   owned=new Process{StartInfo=info};owned.OutputDataReceived+=(s,e)=>Log(e.Data);owned.ErrorDataReceived+=(s,e)=>Log(e.Data);owned.Start();owned.BeginOutputReadLine();owned.BeginErrorReadLine();state.Text=App.Translate("Szerver indítása…",App.English(data));
-  }catch(Exception e){MessageBox.Show(e.Message,App.Translate("CueWave indítás",App.English(data)));}
+   owned=new Process{StartInfo=info};owned.OutputDataReceived+=(s,e)=>Log(e.Data);owned.ErrorDataReceived+=(s,e)=>Log(e.Data);owned.Start();owned.BeginOutputReadLine();owned.BeginErrorReadLine();state.Text=App.Translate("Szerver indítása…",App.Language(data));
+  }catch(Exception e){MessageBox.Show(e.Message,App.Translate("CueWave indítás",App.Language(data)));}
  }
- void Refresh(){if(closing)return;bool running=App.Running(),english=App.English(data);if(menuEnglish!=english){foreach(ToolStripItem item in icon.ContextMenuStrip.Items){if(item==state||item is ToolStripSeparator)continue;if(item.Tag==null)item.Tag=item.Text;item.Text=App.Translate((string)item.Tag,english);}menuEnglish=english;}state.Text=running?(english?"● Server running · ":"● Szerver fut · ")+App.Port:(english?"○ Server stopped":"○ Szerver leállítva");icon.Text=App.DisplayName+" · "+(running?(english?"server running":"szerver fut"):(english?"server stopped":"szerver leállítva"));start.Enabled=!running;stop.Enabled=running;if(running&&++ticks%15==0)CheckUpdateNotice();}
+ void Refresh(){if(closing)return;bool running=App.Running();string english=App.Language(data);if(menuLanguage!=english){foreach(ToolStripItem item in icon.ContextMenuStrip.Items){if(item==state||item is ToolStripSeparator)continue;if(item.Tag==null)item.Tag=item.Text;item.Text=App.Translate((string)item.Tag,english);}menuLanguage=english;}state.Text=running?"● "+App.Translate("Szerver fut",english)+" · "+App.Port:"○ "+App.Translate("Szerver leállítva",english);icon.Text=App.DisplayName+" · "+App.Translate(running?"szerver fut":"szerver leállítva",english);start.Enabled=!running;stop.Enabled=running;if(running&&++ticks%15==0)CheckUpdateNotice();}
  protected override void ExitThreadCore(){
   if(closing)return;closing=true;timer.Stop();registered.Unregister(null);openRegistered.Unregister(null);openEvent.Dispose();App.StopServer();
   if(owned!=null){try{if(!owned.WaitForExit(2500))owned.Kill();}catch{}}

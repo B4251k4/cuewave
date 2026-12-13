@@ -11,6 +11,8 @@ import {WindowsMedia,choosePlayback} from './media.mjs';
 import {ObsConnection,obsConfig} from './obs.mjs';
 import {JsonStore,dataDirectory,migrateAppData} from './persistence.mjs';
 import {Updater,RELEASES_API} from './updates.mjs';
+// Ugyanaz a lista, mint a public/languages.js-ben (a language.test.mjs ellenőrzi).
+const LANGUAGE_CODES=['hu','en','de','es','pt','fr'];
 const root=path.dirname(fileURLToPath(import.meta.url));
 const edition=JSON.parse(await readFile(path.join(root,'edition.json'),'utf8'));
 if(edition.name!=='full')throw Error('CueWave now ships as one full edition; use the current installer.');
@@ -29,7 +31,7 @@ await store.recoverCheckpoint();
 const plain=value=>{if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid configuration object');return value;};
 const validAuth=value=>{plain(value);if(value.clientId!==undefined&&!/^[a-z0-9]{32}$/i.test(value.clientId))throw Error('Invalid Spotify client');for(const field of ['access_token','refresh_token'])if(value[field]!==undefined&&typeof value[field]!=='string')throw Error('Invalid Spotify token');return value;};
 const validKey=value=>{if(typeof value!=='string'||value.length<16||value.length>256)throw Error('Invalid overlay key');return value;};
-const savedUi=await read('ui.json',{},plain),ui={language:['hu','en'].includes(savedUi.language)?savedUi.language:'hu'};
+const savedUi=await read('ui.json',{},plain),ui={language:LANGUAGE_CODES.includes(savedUi.language)?savedUi.language:'hu'};
 const validProfiles=value=>{plain(value);if(!Array.isArray(value.items)||!value.items.length)throw Error('Invalid profiles');restoreProfiles(value,defaults,ui.language);return value;};
 const storedProfiles=await read('profiles.json',null,validProfiles);
 let settings=storedProfiles?defaults:await read('settings.json',defaults,validate);
@@ -134,7 +136,7 @@ function changeAddress(input){const operation=addressChanges.catch(()=>{}).then(
  if(input.revision!==addressConfig.revision){const e=Error('A szervercímet másik vagy régebbi felület módosítaná. Frissítsd az oldalt, majd válaszd ki újra a címet.');e.status=409;throw e;}
  const next={address:validateAddress(input.address),revision:randomBytes(12).toString('hex'),updatedAt:Date.now()};await save('overlay-address.json',next);addressConfig=next;
 });addressChanges=operation;return operation;}
-const publicFiles={'/themed-skins.css':'themed-skins.css','/theme-night-drive.svg':'theme-night-drive.svg','/theme-apex.svg':'theme-apex.svg','/theme-neon-district.svg':'theme-neon-district.svg','/theme-vice-radio.svg':'theme-vice-radio.svg','/theme-matchday.svg':'theme-matchday.svg','/obs-canvas.js':'obs-canvas.js','/':'index.html','/admin.js':'admin.js','/admin.css':'admin.css','/i18n.js':'i18n.js','/strings.js':'strings.js','/help.js':'help.js','/cuewave-logo.svg':'cuewave-logo.svg','/widget':'widget.html','/widget.js':'widget.js','/widget.css':'widget.css','/demo-cover.svg':'demo-cover.svg','/demo-cover-2.svg':'demo-cover-2.svg'};
+const publicFiles={'/languages.js':'languages.js','/lang/de.js':'lang/de.js','/lang/es.js':'lang/es.js','/lang/pt.js':'lang/pt.js','/lang/fr.js':'lang/fr.js','/themed-skins.css':'themed-skins.css','/theme-night-drive.svg':'theme-night-drive.svg','/theme-apex.svg':'theme-apex.svg','/theme-neon-district.svg':'theme-neon-district.svg','/theme-vice-radio.svg':'theme-vice-radio.svg','/theme-matchday.svg':'theme-matchday.svg','/obs-canvas.js':'obs-canvas.js','/':'index.html','/admin.js':'admin.js','/admin.css':'admin.css','/i18n.js':'i18n.js','/strings.js':'strings.js','/help.js':'help.js','/cuewave-logo.svg':'cuewave-logo.svg','/widget':'widget.html','/widget.js':'widget.js','/widget.css':'widget.css','/demo-cover.svg':'demo-cover.svg','/demo-cover-2.svg':'demo-cover-2.svg'};
 // A statikus fájlok egyszer kerülnek beolvasásra (ETag-gel), nem minden kérésnél lemezről.
 const staticCache=new Map(),staticTypes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 async function staticFile(name){
@@ -195,7 +197,7 @@ const server=http.createServer(async(req,res)=>{
    if(p==='/api/update/settings'){if(typeof b.enabled!=='boolean'||Object.keys(b).some(k=>k!=='enabled'))throw Error('Érvénytelen frissítési beállítás.');await updater.saveSettings({enabled:b.enabled});if(b.enabled)updater.check().catch(()=>{});return json(res,200,updater.view());}
    if(p==='/api/update/skip'){if(typeof b.version!=='string'||b.version.length>64)throw Error('Érvénytelen verzió.');await updater.saveSettings({skipped:b.version});return json(res,200,updater.view());}
    if(p==='/api/update/install'){if(typeof b.version!=='string')throw Error('Érvénytelen verzió.');await profileChanges;await uiChanges;await store.flush();const r=await updater.install(b.version);return json(res,200,{ok:true,version:r.version});}
-   if(p==='/api/language'){if(!['hu','en'].includes(b.language)||Object.keys(b).some(k=>k!=='language'))throw Error('Érvénytelen nyelv.');await changeUi({language:b.language});return json(res,200,{ok:true,language:ui.language});}
+   if(p==='/api/language'){if(!LANGUAGE_CODES.includes(b.language)||Object.keys(b).some(k=>k!=='language'))throw Error('Érvénytelen nyelv.');await changeUi({language:b.language});return json(res,200,{ok:true,language:ui.language});}
    if(p==='/api/browser/reset'){const next={token:randomBytes(24).toString('hex')};await save('browser-pairing.json',next);browserPairing=next;browser.token=next.token;browser.frame=null;return json(res,200,{ok:true,token:next.token});}
    if(p==='/api/spotify-config'){
     if(Object.keys(b).some(k=>k!=='clientId')||typeof b.clientId!=='string'||(b.clientId!==''&&!/^[a-z0-9]{32}$/i.test(b.clientId)))throw Error('Érvényes Spotify Client ID szükséges.');

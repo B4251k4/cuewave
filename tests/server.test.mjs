@@ -27,7 +27,7 @@ test('Legacy idle images are discarded and new image uploads are rejected',async
  const logo=await fetch(base+'/cuewave-logo.svg');assert.equal(logo.status,200);assert.match(await logo.text(),/CueWave/);
 });
 test('Language is validated, protected and included in overlay output',async()=>{
- assert.equal((await post('/api/language',{language:'de'})).status,400);
+ assert.equal((await post('/api/language',{language:'xx'})).status,400);assert.equal((await post('/api/language',{language:'pt-BR'})).status,400);
  assert.equal((await post('/api/language',{language:'en'},'http://evil.example')).status,403);
  assert.equal((await post('/api/language',{language:'en'})).status,200);
  const admin=await(await fetch(base+'/api/admin')).json();assert.equal(admin.language,'en');

@@ -10,7 +10,7 @@ using System.Threading;
 using Microsoft.Win32;
 
 class Setup:Form {
- bool installed=false,quiet=false,english=false,update=false;
+ bool installed=false,quiet=false,update=false;string english="hu";
  readonly ComboBox language=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=180};
  readonly CheckBox desktop=new CheckBox {Text="Asztali parancsikon létrehozása",Checked=true,AutoSize=true};
  readonly CheckBox startup=new CheckBox {Text="Indítás a Windowszal",Checked=false,AutoSize=true};
@@ -32,8 +32,8 @@ class Setup:Form {
      setup.quiet=true;setup.update=true;setup.launch.Checked=true;
      setup.desktop.Checked=File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),App.ProductName+".lnk"));
      try{setup.Install();}catch(Exception e){
-      bool en=App.English(App.DefaultData);
-      MessageBox.Show((en?"The CueWave update could not be installed.\n\n":"A CueWave frissítése nem sikerült.\n\n")+e.Message+(en?"\n\nDownload the installer manually: ":"\n\nTöltsd le kézzel a telepítőt: ")+"https://github.com/B4251k4/cuewave/releases",en?"CueWave update":"CueWave frissítés",MessageBoxButtons.OK,MessageBoxIcon.Error);
+      string en=App.Language(App.DefaultData);
+      MessageBox.Show(App.Translate("A CueWave frissítése nem sikerült.",en)+"\n\n"+App.Translate(e.Message,en)+"\n\n"+App.Translate("Töltsd le kézzel a telepítőt: ",en)+"https://github.com/B4251k4/cuewave/releases",App.Translate("CueWave frissítés",en),MessageBoxButtons.OK,MessageBoxIcon.Error);
       try{string exe=Path.Combine(App.InstallRoot,App.ProductName+".exe");if(File.Exists(exe))Process.Start(new ProcessStartInfo(exe){UseShellExecute=true});}catch{}
       return 1;
      }
@@ -49,11 +49,11 @@ class Setup:Form {
   var title=new Label {Text="A zenéd is a műsor része.",Font=new Font("Segoe UI",21,FontStyle.Bold),AutoSize=false,Height=50,Dock=DockStyle.Top};
   var detail=new Label {Text=App.DisplayName+" "+App.Version+" · Windows x64\nBeépített futtatókörnyezet, tálcaikon és helyi OBS-overlay.\nTelepítési hely: "+App.InstallRoot,AutoSize=false,Height=90,Dock=DockStyle.Top};
   var panel=new FlowLayoutPanel {Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new Padding(24)};Controls.Add(panel);panel.Controls.Add(title);title.Width=500;panel.Controls.Add(detail);detail.Width=500;
-  panel.Controls.Add(new Label{Text="Nyelv / Language",AutoSize=true});language.Items.AddRange(new object[]{"Magyar","English"});language.SelectedIndex=App.English(App.DefaultData)?1:0;panel.Controls.Add(language);
+  panel.Controls.Add(new Label{Text="Nyelv / Language",AutoSize=true});language.Items.AddRange(App.LanguageNames);language.SelectedIndex=Math.Max(0,Array.IndexOf(App.LanguageCodes,App.Language(App.DefaultData)));panel.Controls.Add(language);
   using(var key=Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Run"))startup.Checked=key!=null&&key.GetValue(App.ProductName)!=null;
   foreach(var box in new[]{desktop,startup,migrate,launch}){box.Margin=new Padding(0,7,0,4);panel.Controls.Add(box);}migrate.Width=500;migrate.Height=45;
   status.Width=500;status.Margin=new Padding(0,16,0,4);panel.Controls.Add(status);install.FlatStyle=FlatStyle.Flat;install.BackColor=Color.FromArgb(98,223,186);install.ForeColor=Color.FromArgb(13,43,33);panel.Controls.Add(install);install.Click+=(s,e)=>{if(installed)Close();else Install();};AcceptButton=install;
-  Action localize=()=>{english=language.SelectedIndex==1;Text=App.DisplayName+" "+App.Version+(english?" · Installer":" · Telepítő");title.Text=english?"Your music is part of the show.":"A zenéd is a műsor része.";detail.Text=App.DisplayName+" "+App.Version+" · Windows x64\n"+(english?"Bundled runtime, tray icon and local OBS overlay.\nInstall location: ":"Beépített futtatókörnyezet, tálcaikon és helyi OBS-overlay.\nTelepítési hely: ")+App.InstallRoot;desktop.Text=Ui("Asztali parancsikon létrehozása");startup.Text=Ui("Indítás a Windowszal");migrate.Text=Ui("A futó példány beállításainak átvétele, ha az új adatmappa üres");launch.Text=Ui("CueWave indítása a telepítés után");install.Text=Ui(installed?"Bezárás":"Telepítés");};language.SelectedIndexChanged+=(s,e)=>localize();localize();
+  Action localize=()=>{english=App.LanguageCodes[Math.Max(0,language.SelectedIndex)];Text=App.DisplayName+" "+App.Version+" · "+Ui("Telepítő");title.Text=Ui("A zenéd is a műsor része.");detail.Text=App.DisplayName+" "+App.Version+" · Windows x64\n"+Ui("Beépített futtatókörnyezet, tálcaikon és helyi OBS-overlay.")+"\n"+Ui("Telepítési hely: ")+App.InstallRoot;desktop.Text=Ui("Asztali parancsikon létrehozása");startup.Text=Ui("Indítás a Windowszal");migrate.Text=Ui("A futó példány beállításainak átvétele, ha az új adatmappa üres");launch.Text=Ui("CueWave indítása a telepítés után");install.Text=Ui(installed?"Bezárás":"Telepítés");};language.SelectedIndexChanged+=(s,e)=>localize();localize();
  }
  string Ui(string text){return App.Translate(text,english);}
  static void Extract(string target){
@@ -73,7 +73,7 @@ class Setup:Form {
    if(previous!=null&&!string.Equals(Path.GetFullPath(previous),App.DefaultData,StringComparison.OrdinalIgnoreCase)){
     var current=App.Request("/api/admin");string liveKey=(string)current["key"],targetKey=Path.Combine(App.DefaultData,"overlay-key.json"),oldKey=Path.Combine(previous,"overlay-key.json");
     string selected=File.Exists(targetKey)?targetKey:oldKey;
-    if(File.Exists(selected)&&new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<string>(File.ReadAllText(selected))!=liveKey)throw new IOException("Eltérő Windows-adatnézet. Indítsd a telepítőt a Windows Intézőből. / Different Windows data view. Launch this installer from File Explorer.");
+    if(File.Exists(selected)&&new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<string>(File.ReadAllText(selected))!=liveKey)throw new IOException("Eltérő Windows-adatnézet. Indítsd a telepítőt a Windows Intézőből.");
    }
    App.StopTray();App.StopServer();App.WaitForInstalledExit();
    Directory.CreateDirectory(App.DefaultData);
@@ -96,7 +96,7 @@ class Setup:Form {
   Directory.CreateDirectory(Path.GetDirectoryName(file));Type shellType=Type.GetTypeFromProgID("WScript.Shell");dynamic shell=Activator.CreateInstance(shellType);dynamic shortcut=shell.CreateShortcut(file);shortcut.TargetPath=Path.Combine(App.InstallRoot,App.ProductName+".exe");shortcut.Arguments="--data-dir \""+App.DefaultData+"\" --port "+App.Port;shortcut.WorkingDirectory=App.InstallRoot;shortcut.IconLocation=shortcut.TargetPath+",0";shortcut.Save();
  }
  static void Uninstall(){
-  bool english=App.English(App.DefaultData);if(MessageBox.Show(english?"Uninstall CueWave?\nYour personal settings and Spotify connection will remain in the data folder.":"Eltávolítod a CueWave alkalmazást?\nA személyes beállítások és a Spotify-csatlakozás az adatmappában megmaradnak.",english?"Uninstall CueWave":"CueWave eltávolítása",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+  string english=App.Language(App.DefaultData);if(MessageBox.Show(App.Translate("Eltávolítod a CueWave alkalmazást?\nA személyes beállítások és a Spotify-csatlakozás az adatmappában megmaradnak.",english),App.Translate("CueWave eltávolítása",english),MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
   App.StopTray();App.StopServer();Thread.Sleep(1000);
   foreach(string link in new[]{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),"Programs",App.ProductName+".lnk"),Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),App.ProductName+".lnk")})try{File.Delete(link);}catch{}
   using(var key=Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Run"))key.DeleteValue(App.ProductName,false);

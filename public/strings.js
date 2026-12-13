@@ -1,4 +1,11 @@
+import * as de from './lang/de.js';
+import * as es from './lang/es.js';
+import * as pt from './lang/pt.js';
+import * as fr from './lang/fr.js';
 export const english={
+ // Widget, demó és egyéb rövid elemek
+ 'Frissítés':'Update','DEMO • BEMUTATÓ':'DEMO • SAMPLE DATA','MOST SZÓL':'NOW PLAYING','bemutató':'sample','másolat':'copy',
+ 'Ismeretlen beállítás':'Unknown setting','Érvénytelen választás':'Invalid choice','Logikai érték szükséges':'Boolean value required','Tartományon kívül':'Value out of range',
  // Frissítések
  'Új CueWave-verzió érhető el':'A new CueWave version is available','Telepített:':'Installed:','Új:':'New:','Újdonságok':'What’s new','Frissítés most':'Update now','Letöltés a GitHubról ↗':'Download from GitHub ↗','Később':'Later','Ezt a verziót kihagyom':'Skip this version',
  'Frissítések':'Updates','A CueWave induláskor és naponta kétszer megnézi a GitHubon, van-e újabb kiadás. Személyes adatot nem küld, frissíteni csak a jóváhagyásoddal fog.':'CueWave checks GitHub for a newer release at startup and twice a day. No personal data is sent, and it never updates without your approval.',
@@ -42,20 +49,28 @@ export const english={
  'OBS-jelenetváltás kikapcsolva.':'OBS scene switching is disabled.','OBS kapcsolódva':'OBS connected','Kapcsolódás az OBS-hez…':'Connecting to OBS…','Az OBS WebSocket-cím nem érhető el.':'OBS WebSocket URL is unavailable.','OBS nem elérhető. Ellenőrizd a címet, a portot és a jelszót.':'OBS is unavailable. Check the address, port and password.','Hibás OBS WebSocket-jelszó.':'Incorrect OBS WebSocket password.','OBS-kapcsolat megszakadt; újrapróbálkozás…':'OBS disconnected; retrying…','Előbb csatlakozz az OBS-hez.':'Connect to OBS first.','Az OBS nem válaszolt időben.':'OBS request timed out.','OBS-kapcsolat megszakadt.':'OBS connection lost.','OBS-kapcsolat lezárva.':'OBS connection closed.','Érvénytelen OBS-válasz.':'Invalid OBS response.','OBS-kérés sikertelen.':'OBS request failed.',
  'Hibás OBS-link. Másold ki újra a kezelőfelületről.':'Invalid OBS URL. Copy it again from the dashboard.','A szerver átmenetileg nem elérhető.':'The server is temporarily unavailable.','Albumborító':'Album artwork','Aktuális zene':'Current track','CueWave főoldal':'CueWave home','Érvénytelen nyelv.':'Invalid language.','Üres állapotban kizárólag a CueWave-logó használható.':'Idle artwork must use the CueWave logo.','Nem támogatott CueWave profilfájl.':'Unsupported CueWave profile file.','A profilfájl ismeretlen mezőt tartalmaz.':'The profile file contains an unknown field.','Hiányzó profilbeállítások.':'Profile settings are missing.','Nem található profil.':'Profile not found.','Az utolsó profil nem törölhető.':'The last profile cannot be deleted.','Legfeljebb 50 profil menthető.':'You can save up to 50 profiles.','Ezt a profilt OBS-jelenet használja. Előbb módosítsd a jelenetszabályt.':'This profile is used by an OBS scene. Change its scene rules first.','A jelenetszabály profilja nem található.':'The scene rule references a missing profile.','A profilnév 1–60 karakter lehet.':'Profile names must contain 1–60 characters.','Érvénytelen OBS WebSocket-cím.':'Invalid OBS WebSocket URL.','OBS-címként ws:// vagy wss:// kiszolgálót adj meg.':'Use a ws:// or wss:// server URL for OBS.','Érvénytelen vagy ismétlődő jelenetszabály.':'Invalid or duplicate scene rule.','Érvénytelen OBS-beállítások.':'Invalid OBS settings.','Érvénytelen zenei forrás.':'Invalid music source.','Ismeretlen forrásbeállítás.':'Unknown source setting.','Érvénytelen szín':'Invalid color','Túl hosszú szöveg':'Text is too long','A beállítások csak a szervergépen módosíthatók.':'Settings can only be changed on the server computer.','Érvénytelen OBS-kulcs':'Invalid overlay key','Érvénytelen mód':'Invalid mode','Előbb kapcsold be a demómódot.':'Enable demo playback first.','Ismeretlen demóművelet':'Unknown demo action','Spotify-kapcsolat frissítése…':'Refreshing the Spotify connection…','Spotify limit: automatikus újrapróbálkozás később.':'Spotify rate limit reached. Retrying later.'
 };
-const patterns=[
- [/^(\d+) másodperc$/,m=>m[1]+' seconds'],[/^(\d+) jelenet$/,m=>m[1]+' scenes'],
- [/^Szín: (.+)$/,m=>'Color: '+m[1]],[/^OBS-kimenet: elrejtve · (.*)$/,m=>'OBS output: hidden · '+m[1]],[/^OBS-kimenet: (.*)$/,m=>'OBS output: '+m[1]],
- [/^Widget profilja: (.*)$/,m=>'Widget profile: '+m[1]],[/^Nem elérhető: (.*)$/,m=>'Unavailable: '+m[1]],[/^Ezen a gépen · (.*)$/,m=>'This computer · '+m[1]],
- [/^A frissítések nem ellenőrizhetők \((\d+)\)\.$/,m=>'Could not check for updates ('+m[1]+').'],
- [/^A letöltés sikertelen \((\d+)\)\.$/,m=>'Download failed ('+m[1]+').'],
- [/^Nem sikerült megerősíteni a leállást: (.*)$/,m=>'Could not confirm shutdown: '+translate(m[1],'en')],
- [/^Spotify-hitelesítés sikertelen \((\d+)\)\. Csatlakozz újra\.$/,m=>'Spotify authentication failed ('+m[1]+'). Reconnect your account.'],
- [/^Spotify hiba \((\d+)\)\. Ellenőrizd a Developer app jogosultságait és a Premium-előfizetést\.$/,m=>'Spotify error ('+m[1]+'). Check Developer app access and the Premium subscription.'],
- [/^(Ismeretlen beállítás|Érvénytelen választás|Logikai érték szükséges|Tartományon kívül): (.*)$/,m=>({'Ismeretlen beállítás':'Unknown setting','Érvénytelen választás':'Invalid choice','Logikai érték szükséges':'Boolean value required','Tartományon kívül':'Value out of range'}[m[1]])+': '+m[2]]
+// Változót tartalmazó üzenetek: [minta, angol sablon, lefordítandó csoportok].
+// A sablon a többi nyelv szótárában is kulcs ({1}, {2} helyőrzőkkel).
+export const patterns=[
+ [/^(\d+) másodperc$/,'{1} seconds'],[/^(\d+) jelenet$/,'{1} scenes'],
+ [/^Szín: (.+)$/,'Color: {1}'],[/^OBS-kimenet: elrejtve · (.*)$/,'OBS output: hidden · {1}'],[/^OBS-kimenet: (.*)$/,'OBS output: {1}'],
+ [/^Widget profilja: (.*)$/,'Widget profile: {1}'],[/^Nem elérhető: (.*)$/,'Unavailable: {1}'],[/^Ezen a gépen · (.*)$/,'This computer · {1}'],
+ [/^A frissítések nem ellenőrizhetők \((\d+)\)\.$/,'Could not check for updates ({1}).'],
+ [/^A letöltés sikertelen \((\d+)\)\.$/,'Download failed ({1}).'],
+ [/^Nem sikerült megerősíteni a leállást: (.*)$/,'Could not confirm shutdown: {1}',[1]],
+ [/^Spotify-hitelesítés sikertelen \((\d+)\)\. Csatlakozz újra\.$/,'Spotify authentication failed ({1}). Reconnect your account.'],
+ [/^Spotify hiba \((\d+)\)\. Ellenőrizd a Developer app jogosultságait és a Premium-előfizetést\.$/,'Spotify error ({1}). Check Developer app access and the Premium subscription.'],
+ [/^(Ismeretlen beállítás|Érvénytelen választás|Logikai érték szükséges|Tartományon kívül): (.*)$/,'{1}: {2}',[1]]
 ];
+const dictionaries={de:de.strings,es:es.strings,pt:pt.strings,fr:fr.strings};
+// Magyar forrásszöveg -> a kért nyelv. Hiányzó fordításnál angol, ismeretlen szövegnél (pl. dalcím) változatlan.
 export function translate(value,language='hu'){
- if(typeof value!=='string'||language!=='en')return value;
- const text=value.trim();let result=english[text];
- if(result===undefined){for(const [pattern,render]of patterns){const match=text.match(pattern);if(match){result=render(match);break;}}}
+ if(typeof value!=='string'||!language||language==='hu')return value;
+ const text=value.trim(),local=dictionaries[language]||{},pick=en=>language==='en'?en:(local[en]??en);
+ let result=english[text]!==undefined?pick(english[text]):undefined;
+ if(result===undefined)for(const [pattern,template,nested=[]]of patterns){
+  const match=text.match(pattern);if(!match)continue;
+  result=pick(template).replace(/\{(\d)\}/g,(_,i)=>nested.includes(+i)?translate(match[i],language):match[i]);break;
+ }
  return result===undefined?value:value.replace(text,result);
 }

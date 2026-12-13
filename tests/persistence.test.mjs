@@ -1,7 +1,7 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtemp,mkdir,readFile,writeFile,readdir,rm,cp} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,readdir,rm,copyFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -52,7 +52,7 @@ test('Migration preserves source and existing identities instead of merging unre
  assert.equal(await migrateAppData(old,backupOnly),false);assert.equal(await new JsonStore(backupOnly).read('overlay-key.json',null),'e'.repeat(48),'Existing recovery identity must not be replaced by migration');
 });
 const apps=[path.join(root,'app-a'),path.join(root,'app-b')],port=13194,base='http://127.0.0.1:'+port;
-for(const app of apps){await mkdir(app);for(const f of ['server.mjs','settings.mjs','profiles.mjs','media.mjs','obs.mjs','persistence.mjs','browser.mjs','updates.mjs','package.json','edition.json'])await cp(new URL('../'+f,import.meta.url),path.join(app,f));}
+for(const app of apps){await mkdir(app);for(const f of ['server.mjs','settings.mjs','profiles.mjs','media.mjs','obs.mjs','persistence.mjs','browser.mjs','updates.mjs','package.json','edition.json'])await copyFile(new URL('../'+f,import.meta.url),path.join(app,f));}
 const environment={...process.env,PORT:String(port),HOST:'127.0.0.1',LOCALAPPDATA:path.join(root,'account'),CUEWAVE_NO_MEDIA_HELPER:'1'};environment.CUEWAVE_DATA=path.join(root,'account','CueWave-test');
 if(process.platform!=='win32')environment.CUEWAVE_DATA=path.join(root,'account','CueWave');
 const persistent=dataDirectory('full',environment);
