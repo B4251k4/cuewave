@@ -268,11 +268,11 @@ const server=http.createServer(async(req,res)=>{
   }
   if(p==='/api/admin'){
    if(!local(req)||!adminHost(req))return json(res,403,{error:'A kezelőfelületet a szervergépen nyisd meg: http://127.0.0.1:'+port});
-   const current=view();return json(res,200,{product:'cuewave',version:VERSION,update:updater.view(),channel:'beta',displayName:'CueWave Beta',capabilities,language:ui.language,key,ips:ips(),hostname:os.hostname(),overlayAddress:addressConfig.address,overlayAddressRevision:addressConfig.revision,overlayAddressUpdatedAt:addressConfig.updatedAt,dataPath:data,recoveredFiles:store.recovered,port,connected:!!auth.refresh_token,clientId:spotifyClient.clientId,mode,status:current.status,settings,source:activeProfile().source,profiles:profilesView(),effectiveProfile:current.profile,sceneHidden:current.forcedHidden,media:media.view(),browser:{...browser.view(),token:browserPairing.token},obs:obs.view(),desktop:process.env.CUEWAVE_DESKTOP==='1'});
+   const current=view();return json(res,200,{product:'cuewave',version:VERSION,update:updater.view(),channel:/-/.test(VERSION)?'prerelease':'stable',displayName:'CueWave',capabilities,language:ui.language,key,ips:ips(),hostname:os.hostname(),overlayAddress:addressConfig.address,overlayAddressRevision:addressConfig.revision,overlayAddressUpdatedAt:addressConfig.updatedAt,dataPath:data,recoveredFiles:store.recovered,port,connected:!!auth.refresh_token,clientId:spotifyClient.clientId,mode,status:current.status,settings,source:activeProfile().source,profiles:profilesView(),effectiveProfile:current.profile,sceneHidden:current.forcedHidden,media:media.view(),browser:{...browser.view(),token:browserPairing.token},obs:obs.view(),desktop:process.env.CUEWAVE_DESKTOP==='1'});
   }
   if(p==='/api/desktop'){
    if(!local(req)||!adminHost(req))return json(res,403,{error:'Csak a szervergépen használható.'});
-   return json(res,200,{product:'cuewave',version:VERSION,updateVersion:updater.view().available||'',channel:'beta',displayName:'CueWave Beta',edition:edition.name,dataPath:data,desktop:process.env.CUEWAVE_DESKTOP==='1'});
+   return json(res,200,{product:'cuewave',version:VERSION,updateVersion:updater.view().available||'',channel:/-/.test(VERSION)?'prerelease':'stable',displayName:'CueWave',edition:edition.name,dataPath:data,desktop:process.env.CUEWAVE_DESKTOP==='1'});
   }
   if(p==='/api/profiles/export'){
    if(!local(req)||!adminHost(req))return json(res,403,{error:'Csak a szervergépen használható.'});

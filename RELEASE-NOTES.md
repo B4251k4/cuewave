@@ -1,3 +1,15 @@
+# CueWave 1.5.0-rc.1 — release candidate
+
+First release candidate for the stable 1.5.0. Data folder, OBS link and settings are unchanged.
+
+- The product is now simply **CueWave**: no "Beta" in the app, tray, installer or dashboard.
+  Release files are named `CueWave-Setup-<version>.exe` and `CueWave-<version>-Windows-x64.zip`.
+  (The CueWave Tab Link browser extension stays a beta feature.)
+- Beta installations update to this release automatically; after the stable 1.5.0, stable
+  installations only receive stable updates.
+- English README on GitHub (Hungarian in README.hu.md), issue forms for bugs, ideas and translations.
+- The dashboard reports the release channel (`prerelease` / `stable`).
+
 # CueWave Beta 11 — 1.4.0-beta.11
 
 Easier-to-notice updates. Data folder, OBS link and settings are unchanged.

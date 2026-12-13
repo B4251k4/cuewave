@@ -87,7 +87,6 @@ export const strings={
  "1 profile · Compact, Minimal and Broadcast designs · permanent demo badge. Profile sharing and OBS scene switching require the full edition. Live monitoring and LAN output have no time limit.": "1 perfil · diseños Compact, Minimal y Broadcast · distintivo de demo permanente. Compartir perfiles y el cambio por escenas de OBS requieren la edición completa. La monitorización en vivo y la salida LAN no tienen límite de tiempo.",
  "Details in Help": "Detalles en la Ayuda",
  "Scene-based profile switching is available in the full edition.": "El cambio de perfil por escena está disponible en la edición completa.",
- "CueWave Beta • Music on screen": "CueWave Beta • Música en pantalla",
  "YOUR STUDIO": "TU ESTUDIO",
  "Music widget": "Widget de música",
  "Profiles": "Perfiles",
@@ -375,7 +374,8 @@ export const strings={
  "Spotify authentication failed ({1}). Reconnect your account.": "Error de autenticación de Spotify ({1}). Vuelve a conectar tu cuenta.",
  "Spotify error ({1}). Check Developer app access and the Premium subscription.": "Error de Spotify ({1}). Revisa el acceso de la app de desarrollador y la suscripción Premium.",
  "{1}: {2}": "{1}: {2}",
- "Update": "Actualización"
+ "Update": "Actualización",
+ "CueWave • Music on screen": "CueWave • Música en pantalla"
 };
 export const help={
  "browser": [

@@ -10,8 +10,8 @@ $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
 $version=(Get-Content -Raw (Join-Path $project 'package.json') | ConvertFrom-Json).version
 $tag='v'+$version
-$setup=Join-Path $ReleaseDir ('CueWave-Beta-Setup-'+$version+'.exe')
-$portable=Join-Path $ReleaseDir ('CueWave-Beta-'+$version+'-Windows-x64.zip')
+$setup=Join-Path $ReleaseDir ('CueWave-Setup-'+$version+'.exe')
+$portable=Join-Path $ReleaseDir ('CueWave-'+$version+'-Windows-x64.zip')
 $tablink=Join-Path $ReleaseDir ('CueWave-Tab-Link-Setup-'+$version+'.exe')
 foreach($f in @($setup,$portable,$tablink,$NotesFile,$SigningKey)){if(-not(Test-Path -LiteralPath $f)){throw "Missing: $f"}}
 if((Get-Item $setup).VersionInfo.ProductVersion -ne $version){throw 'Installer version does not match package.json'}

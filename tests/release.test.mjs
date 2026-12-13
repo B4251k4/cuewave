@@ -26,7 +26,7 @@ test('Source selection and portable-profile schema are strict and credential-fre
  const s={playing:true,id:'spotify'},w={playing:true,id:'windows'};assert.equal(choosePlayback({mode:'auto'},s,w).track,s);assert.equal(choosePlayback({mode:'auto'},{...s,playing:false},w).track,w);assert.equal(choosePlayback({mode:'windows'},s,w).track,w);
 });
 test('Profiles create, edit independently, export, import and rename',async()=>{
- let a=await get('/api/admin');key=a.key;assert.equal(a.profiles.items.length,1);assert.equal(a.version,'1.4.0-beta.11');
+ let a=await get('/api/admin');key=a.key;assert.equal(a.profiles.items.length,1);assert.equal(a.version,'1.5.0-rc.1');
  let r=await post('/api/profiles',{action:'create',name:'Neon Játék'});assert.equal(r.status,200);profileId=(await r.json()).profiles.activeId;
  assert.equal((await post('/api/settings',{...defaults,skin:'neon'})).status,200);
  let exported=await get('/api/profiles/export?id='+profileId);assert.equal(exported.settings.skin,'neon');assert.equal(exported.name,'Neon Játék');

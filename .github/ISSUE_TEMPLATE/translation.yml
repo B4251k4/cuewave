@@ -1,0 +1,24 @@
+name: Translation fix / Fordítási javaslat
+description: Suggest better wording in a language. / Jobb megfogalmazás javaslata.
+labels: [translation]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language / Nyelv
+      options: [Deutsch, Español, Português (Brasil), Français, English, Magyar]
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where and current text / Hol, és mi a mostani szöveg
+      description: Screen or Help topic, and the text you see now.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text / Javasolt szöveg
+    validations:
+      required: true

@@ -1,3 +1,3 @@
-# CueWave 1.4.0-beta.11
+# CueWave 1.5.0-rc.1
 
 Aktuális ellenőrzések: lásd RELEASE-VERIFICATION.md.

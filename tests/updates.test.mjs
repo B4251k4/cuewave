@@ -33,6 +33,19 @@ test('Release selection: newest newer release with installer and signature',()=>
  assert.equal(pickRelease([release('1.4.0-beta.9',{html_url:'https://evil.example/x'})],'1.4.0-beta.8').url,'https://github.com/B4251k4/cuewave/releases');
 });
 
+test('Beta installs move to the non-beta release names (RC, then stable)',()=>{
+ const plain=(v,o={})=>({tag_name:'v'+v,name:'CueWave '+v,body:'',html_url:'https://github.com/B4251k4/cuewave/releases/tag/v'+v,prerelease:/-/.test(v),draft:false,
+  assets:[{name:'CueWave-Setup-'+v+'.exe',browser_download_url:'https://example.test/s'+v,size:3},{name:'CueWave-Setup-'+v+'.exe.sig.json',browser_download_url:'https://example.test/g'+v,size:3},{name:'CueWave-'+v+'-Windows-x64.zip',browser_download_url:'https://example.test/z'+v,size:3}],...o});
+ const rc=pickRelease([release('1.4.0-beta.11'),plain('1.5.0-rc.1')],'1.4.0-beta.11');
+ assert.equal(rc.version,'1.5.0-rc.1');assert.equal(rc.setup.name,'CueWave-Setup-1.5.0-rc.1.exe');assert.equal(rc.portable,'https://example.test/z1.5.0-rc.1');
+ assert.equal(pickRelease([plain('1.5.0-rc.1'),plain('1.5.0')],'1.5.0-rc.1').version,'1.5.0');
+ // Stabil verzióról már nem kínál bétát/RC-t, csak újabb stabilt.
+ assert.equal(pickRelease([plain('1.6.0-rc.1')],'1.5.0',{prerelease:false}),null);
+ assert.equal(pickRelease([plain('1.6.0-rc.1'),plain('1.5.1')],'1.5.0',{prerelease:false}).version,'1.5.1');
+ // Idegen nevű telepítőt nem fogad el.
+ assert.equal(pickRelease([plain('1.5.0',{assets:[{name:'Other-Setup-1.5.0.exe',browser_download_url:'https://x.test/a'},{name:'Other-Setup-1.5.0.exe.sig.json',browser_download_url:'https://x.test/b'}]})],'1.4.0-beta.11').setup,null);
+});
+
 const keys=generateKeyPairSync('ed25519'),pub=keys.publicKey.export({type:'spki',format:'pem'});
 function manifest(version,file,buffer,key=keys.privateKey){const sha256=createHash('sha256').update(buffer).digest('hex');return {format:'cuewave-update',version,file,size:buffer.length,sha256,signature:sign(null,Buffer.from(signedMessage(version,file,sha256)),key).toString('base64')};}
 

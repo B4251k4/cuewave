@@ -38,7 +38,7 @@ $('#cover').onload=tintFromCover;
 $('#cover').onerror=()=>{$('#cover').removeAttribute('src');};
 async function update(data){
  config=data.settings;forcedHidden=!!data.forcedHidden;const t=data.track,id=t?.id||'idle',different=lastId!==id;
- language=normalizeLanguage(data.language);document.documentElement.lang=localeOf(language).slice(0,2);document.title='CueWave Beta • OBS overlay';player.setAttribute('aria-label',tr('Aktuális zene'));
+ language=normalizeLanguage(data.language);document.documentElement.lang=localeOf(language).slice(0,2);document.title='CueWave • OBS overlay';player.setAttribute('aria-label',tr('Aktuális zene'));
  // Dalváltáskor a kilépő animáció alatt a 100 ms-os ütemező visibility() hívása korábban
  // azonnal visszahozta (és megszakította) a RÉGI dalt, így az „előző kimegy, új bejön”
  // effekt sosem működött. A switching zár ezt megakadályozza.

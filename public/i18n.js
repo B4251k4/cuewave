@@ -20,7 +20,7 @@ function localize(){
   for(const key of ['placeholder','title','aria-label'])if(el.hasAttribute(key)){const value=el.getAttribute(key);let state=states[key];if(!state||value!==state.rendered)state={source:value};state.rendered=t(state.source);if(value!==state.rendered)el.setAttribute(key,state.rendered);states[key]=state;}
   attributeStates.set(el,states);
  }
- document.documentElement.lang=localeOf(language).slice(0,2);document.title=t('CueWave Beta • Zene a képen');
+ document.documentElement.lang=localeOf(language).slice(0,2);document.title=t('CueWave • Zene a képen');
  observer??=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(localize);}});observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
 }
 export function setLanguage(value){

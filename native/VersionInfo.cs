@@ -1,8 +1,8 @@
 using System.Reflection;
-[assembly: AssemblyVersion("1.4.0.11")]
-[assembly: AssemblyFileVersion("1.4.0.11")]
-[assembly: AssemblyInformationalVersion("1.4.0-beta.11")]
-[assembly: AssemblyProduct("CueWave Beta")]
+[assembly: AssemblyVersion("1.5.0.1")]
+[assembly: AssemblyFileVersion("1.5.0.1")]
+[assembly: AssemblyInformationalVersion("1.5.0-rc.1")]
+[assembly: AssemblyProduct("CueWave")]
 [assembly: AssemblyCompany("CueWave")]
-[assembly: AssemblyTitle("CueWave Beta")]
+[assembly: AssemblyTitle("CueWave")]
 

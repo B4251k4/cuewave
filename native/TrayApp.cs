@@ -11,8 +11,8 @@ using System.Collections.Generic;
 using Microsoft.Win32;
 
 static class App {
- internal const string Version="1.4.0-beta.11";
- internal const string ProductName="CueWave", DisplayName="CueWave Beta", Edition="full";
+ internal const string Version="1.5.0-rc.1";
+ internal const string ProductName="CueWave", DisplayName="CueWave", Edition="full";
  internal const int DefaultPort=3080;
 
  internal static readonly string InstallRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs",ProductName);
