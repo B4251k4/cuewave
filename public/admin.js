@@ -196,7 +196,9 @@ function renderUpdate(u){
   $('#update-notes').textContent=latest.notes||t('Ehhez a kiadáshoz nincs jegyzet.');
   $('#update-install').hidden=!u.canInstall;$('#update-download').hidden=u.canInstall;$('#update-download').href=latest.portable||latest.url;
  }
- const busy=updatingFrom||u.busy;$('#update-install').disabled=!!busy;$('#update-skip').disabled=!!busy;$('#update-later').disabled=!!busy;
+ // A kártyán is legyen közvetlen frissítés/letöltés, ne csak a lap tetején lévő sávban.
+ $('#update-install-card').hidden=!(u.available&&u.canInstall);$('#update-download-card').hidden=!(u.available&&!u.canInstall);if(latest)$('#update-download-card').href=latest.portable||latest.url;
+ const busy=updatingFrom||u.busy;$('#update-install').disabled=!!busy;$('#update-install-card').disabled=!!busy;$('#update-skip').disabled=!!busy;$('#update-later').disabled=!!busy;
  $('#update-progress').textContent=u.busy?t(updateBusy[u.busy]||''):updatingFrom?t(updateBusy.install):(u.error&&u.available?t(u.error):'');
  const when=u.checkedAt?new Date(u.checkedAt).toLocaleString(localeOf(getLanguage())):'';
  $('#update-status').textContent=u.checking?t('Frissítések keresése…'):u.error?t(u.error):latest?(u.available?t('Új verzió érhető el:')+' '+latest.version:t('Kihagyott verzió:')+' '+latest.version):u.checkedAt?t('A CueWave naprakész.')+' '+t('Utolsó ellenőrzés:')+' '+when:t('Még nem történt ellenőrzés.');
@@ -208,6 +210,7 @@ $('#update-check').addEventListener('click',async()=>{
 $('#update-enabled').addEventListener('change',async e=>{try{renderUpdate(await api('/api/update/settings',{enabled:e.target.checked}));toast(t(e.target.checked?'Automatikus frissítéskeresés bekapcsolva.':'Automatikus frissítéskeresés kikapcsolva.'));}catch(err){e.target.checked=!e.target.checked;toast(t(err.message));}});
 $('#update-later').addEventListener('click',()=>{if(updateState?.available)sessionStorage.setItem('cuewave-update-later',updateState.available);$('#update-banner').hidden=true;});
 $('#update-skip').addEventListener('click',async()=>{const v=updateState?.available;if(!v)return;try{renderUpdate(await api('/api/update/skip',{version:v}));toast(t('Ezt a verziót nem ajánljuk fel újra. A Frissítések kártyán később is telepítheted.'));}catch(e){toast(t(e.message));}});
+$('#update-install-card').addEventListener('click',()=>$('#update-install').click());
 $('#update-install').addEventListener('click',async()=>{
  const v=updateState?.available;if(!v)return;
  if(!confirm(t('A CueWave letölti és telepíti az új verziót, majd újraindul. Közben az OBS-widget néhány másodpercre eltűnhet. Élő adás alatt inkább később frissíts. Folytatod?')))return;
