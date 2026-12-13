@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><title>CueWave Tab Link</title><link rel="stylesheet" href="popup.css"></head><body>
+<h1>CueWave <small>Tab Link · BETA</small></h1><p>HU / EN · Egyetlen kijelölt lap követése.<br>Follow one pinned tab, even when other streams open.</p>
+<label>CueWave cím / address<input id="base" type="url" value="http://127.0.0.1:3080"></label>
+<label>Párosítási kulcs / pairing key<input id="token" type="password" autocomplete="off"></label><button id="connect">Párosítás / Pair</button>
+<label>Zenés lap / Music tab<select id="tabs"></select></label><div class="row"><button id="refresh">↻ Frissítés / Refresh</button><button id="pin">Követés / Pin</button></div>
+<p id="pinned"></p><button id="unpin">Követés törlése / Unpin</button><p id="status" role="status"></p><p class="note">A Követés gomb az adott webhelyhez kér engedélyt. Nem rögzít hangot, és nem vezérli a lejátszót.<br>Pin requests access to that site. No audio recording or playback controls. Browser and CueWave must run on the same PC.</p><script src="popup.js"></script></body></html>

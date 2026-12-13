@@ -1,0 +1,23 @@
+# Helyi adatok – tokeneket, OBS-jelszót, overlay-kulcsot tartalmazhatnak
+data/
+*.json.bak
+*.json.corrupt-*
+*.tmp
+
+# Build- és kiadási kimenetek (a kiadások GitHub Release-ként kerülnek fel)
+build-windows/
+release/
+*.exe
+*.zip
+*.ico
+native/CueWave-Media.exe
+
+# Egyéb
+*.log
+node_modules/
+JAVITASOK.md
+
+# Kiadás-aláíró titkos kulcs – SOHA ne kerüljön a tárolóba
+*.key
+*.pem
+signing/

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "CueWave Tab Link Beta",
+  "version": "1.4.0.8",
+  "description": "Pin one music tab for your local CueWave OBS overlay. / Egy zenés lap követése a CueWave-ben.",
+  "permissions": ["tabs", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {"service_worker": "worker.js", "type": "module"},
+  "action": {"default_popup": "popup.html", "default_title": "CueWave Tab Link"},
+  "icons": {"128": "icon.png"}
+}

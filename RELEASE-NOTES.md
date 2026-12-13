@@ -1,0 +1,29 @@
+# CueWave Beta 8 — 1.4.0-beta.8
+
+Stability and performance update. Data folder, OBS link and settings are unchanged.
+
+- Fixed: a missing or unreadable static file could crash the whole server process.
+- Fixed: the track-change animation (old track exits, new one enters) was interrupted and
+  the widget jumped instead. The exit animation now completes before the new track appears.
+- Fixed: Spotify podcast episodes were never shown (`additional_types=episode` was missing).
+- Fixed: a revoked Spotify refresh token was retried every 3 seconds; now every 30 seconds.
+- Fixed: abandoned Spotify sign-in states were kept in memory forever.
+- Faster: Windows media covers are served once via `/api/cover/…` instead of being embedded
+  as base64 in every per-second overlay state response (~270 KB → ~1 KB per poll).
+- Faster: smaller Spotify cover image, cached static files with ETag, fewer DOM writes in the
+  widget, decorative animations paused while the widget is hidden, and the Windows media helper
+  reuses its WinRT session manager.
+
+# CueWave Beta 7 — 1.4.0-beta.7
+
+Persistence repair: Windows packaged-parent AppData virtualization could make launches from
+Codex and Explorer read different files while reporting the same AppData pathname.
+Windows data now lives at %USERPROFILE%\.cuewave, shared by installed, portable and source launches.
+Legacy default --data-dir arguments resolve to this shared path. Existing data is migrated;
+installer detects conflicting live/disk identities instead of silently replacing them.
+
+Save all settings submits pending UI changes and OBS connection/rules, writes all nine
+configuration documents and their recovery copies, and verifies them by reading from disk.
+Only successful verification displays a timestamp. A private full checkpoint can recover
+missing OBS/key files. Stale pages with a different key cannot force a save.
+All 24 widget styles and the existing music sources remain available.

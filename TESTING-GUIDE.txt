@@ -1,0 +1,83 @@
+CUEWAVE BETA 8 / 1.4.0-beta.8 — TESZTELŐI ÚTMUTATÓ
+
+MAGYAR
+Windows 10/11 x64, .NET Framework 4.x. A Node.js a csomagban van.
+1. Futtasd a CueWave-Beta-Setup telepítőt. A tálcaikonból nyitható a kezelő:
+   http://127.0.0.1:3080. Alternatíva: a portable ZIP teljes kibontása, CueWave.exe.
+2. Egyetlen teljes kiadás van, 24 kinézettel, profilmegosztással és OBS-szabályokkal.
+   A bemutatóadat-kapcsoló kitalált zenével tesztel; élő adás előtt kapcsold ki.
+3. Spotify: saját Developer Web API app / Client ID, átirányítási cím pontosan
+   http://127.0.0.1:3080/callback. Client ID mentés → Csatlakozás.
+   Az aktuális Spotify-feltételek és Development Mode-fiókjogosultságok érvényesek.
+4. YouTube Music / YouTube: a Tab Link előkészítővel telepítsd a fájlokat.
+   Chrome: chrome://extensions, Edge: edge://extensions. Fejlesztői mód →
+   Kicsomagolt bővítmény betöltése → az előkészítőben látható mappa.
+   Ez kézi böngészős jóváhagyás. Frissítés: ugyanaz a mappa → bővítmény Újratöltés,
+   majd a zenés lap frissítése. Brave Chromium-alapú; ebben a körben nem volt élő teszt.
+5. CueWave → Zenei forrás → Böngészőlap → párosítási kulcs másolása.
+   Tab Link: http://127.0.0.1:3080, kulcs → Párosítás. Zenés lap → Követés.
+   Engedélyezd a kiválasztott webhelyet. Csak annak a lapnak a médiáját követi.
+   Böngésző és CueWave ugyanazon a gépen fusson. Hangot nem rögzít és nem továbbít.
+6. Windows-médiafigyelő: választható alkalmazás. Böngészőn belüli laprögzítéshez Tab Link.
+7. OBS: Böngésző forrás → a CueWave-ből másolt teljes widget URL.
+   Az ajánlott szélesség/magasság a widget mért méretét és animációját követi;
+   nem minden dizájnhoz kell 1280×720. A méretet az OBS-ben kell beírni.
+   Jelenetenként eltérő profiloknál a legnagyobb ajánlást használd. Átlátszó háttér, 60 FPS.
+   OBS másik LAN-gépen is futhat: válaszd a szervergép LAN-címét.
+   A zene hangját külön OBS-hangforrással add hozzá.
+8. Profilok: létrehozás, átnevezés, export/import. Exportált fájl nem tartalmaz tokent.
+   OBS-jelenetek: OBS → Eszközök → WebSocket-kiszolgáló (OBS 5), cím és jelszó,
+   kapcsolat mentése. A jelenettáblában profil / elrejtés → Szabályok mentése.
+9. Új témák: Night Drive, Apex, Neon District, Vice Radio, Matchday. Mindegyikből a név önmagában a látványos változat; a Compact utótag a kompakt. A korábbi 14 kinézet is elérhető.
+   A ritmusjelző díszítő animáció, nem hangból számolt spektrum.
+10. Mentés: %USERPROFILE%\.cuewave. Várd meg a sikeres mentést. Kilépés és szerver
+    leállítása a tálcából; a webes Leállítás csak a szervert állítja le.
+    Frissítés ugyanazzal a telepítővel, adatmegőrzéssel. Személyes adatmappát ne küldj tovább.
+
+TESZT: cím/előadó/borító, szünet/folytatás, tekerés, következő szám; másik stream megnyitása;
+hiányzó kép → CueWave-logó; hosszú cím; keskeny widget; HU/EN; export/import; jelenetváltás;
+kilépés/újraindítás után ugyanaz a profil és OBS-link. Fizikai Windows-újraindítás is ajánlott terepteszt.
+Hibajelentés: lépések, várt/tényleges eredmény, böngésző és verzió, választott forrás.
+Párosítási kulcsot, OBS-linket, jelszót és Spotify-tokent ne küldj.
+
+ENGLISH
+Windows 10/11 x64 with .NET Framework 4.x; Node.js is bundled.
+1. Run CueWave-Beta-Setup. Open the dashboard from the tray: http://127.0.0.1:3080.
+   Portable alternative: extract the complete portable ZIP and launch CueWave.exe.
+2. One full edition: 24 styles, profile sharing and OBS scene rules.
+   Sample playback is fictional preview data; turn it off before using real music.
+3. Spotify: create your own Developer Web API app, register exactly
+   http://127.0.0.1:3080/callback, save Client ID and Connect.
+   Current Spotify account / Development Mode requirements apply.
+4. YouTube Music / YouTube: run the Tab Link file preparer. Chrome: chrome://extensions;
+   Edge: edge://extensions. Developer mode → Load unpacked → folder shown by the preparer.
+   Browser approval is manual. For updates keep the folder, Reload the extension, then reload
+   the music page. Brave is Chromium-based; it was not live-tested in this round.
+5. CueWave → Music source → Browser tab → Copy pairing key. In Tab Link enter
+   http://127.0.0.1:3080 and the key → Pair. Select music tab → Pin → allow that site.
+   Browser and CueWave run on the same PC. No audio recording or audio forwarding.
+6. Windows media monitoring can select an application; use Tab Link for individual browser tabs.
+7. OBS Browser source: paste the complete widget URL from CueWave. Use the measured canvas
+   recommendation shown in the dashboard, including animation padding. 1280×720 is not required
+   for every design. Enter dimensions in OBS yourself; with different scene profiles use the
+   largest recommendation. Transparent background, 60 FPS. For another LAN PC select the server's
+   LAN address. Capture music audio separately in OBS.
+8. Profiles: create, rename, export/import. OBS 5: Tools → WebSocket Server Settings;
+   save address/password in CueWave, then assign a profile or Hide per scene and Save rules.
+9. New themes: Night Drive, Apex, Neon District, Vice Radio and Matchday. Each has a showcase option under its name and a Compact option. All previous 14 styles remain available. Animated bars are decorative, not a spectrum.
+10. Settings: %USERPROFILE%\.cuewave. Wait for Saved before closing. Tray Exit stops the app/server;
+    web Shut down stops only the server. Updates preserve settings. Do not distribute your data folder.
+
+TEST: title/artist/art, pause/resume, seek/next, unrelated streams, missing artwork fallback,
+long titles, narrow layouts, HU/EN, profile sharing, scene rules, restart with the same OBS URL.
+Report steps, expected/actual results, browser/version and source. Never include secrets.
+Installers are unsigned beta builds. Embedded iframe/custom players and sleeping tabs can differ.
+
+BETA 7 MENTÉSI JAVÍTÁS / PERSISTENCE FIX
+Minden beállítás mentése: a teljes mentést a szerver lemezről visszaolvasva ellenőrzi.
+A felhasználó 2026-10-21-én igazolta: gépújraindítás után az eredeti OBS-link és
+a WebSocket-kapcsolat újrabeállítás nélkül működött. Ez felhasználói visszajelzés.
+Save all settings verifies the complete save by reading it back from disk.
+On 2026-10-21 the user confirmed the original OBS URL and WebSocket connection
+worked after a PC reboot without reconfiguration. This is user-reported validation.
+

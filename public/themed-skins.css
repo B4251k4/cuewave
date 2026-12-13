@@ -1,0 +1,95 @@
+/* CueWave original artwork. Each theme has an independent compact layout. */
+.theme-decoration{display:none}
+.player:where([data-design]:not([data-design=""])){box-sizing:border-box}
+.player:where([data-design]:not([data-design=""])).vinyl .cover-wrap{border-radius:50%}
+.player:where([data-design]:not([data-design=""])){--theme-accent:#77dddf;--theme-ink:#f3f9ff;--theme-muted:#a8b7c6;--theme-surface:#101b28;grid-template-columns:96px minmax(0,1fr) 170px;grid-template-rows:auto auto;gap:14px 22px;max-width:900px;padding:32px 28px 24px;border:1px solid #6d8a9c66;border-radius:18px;background:var(--theme-surface);color:var(--theme-ink);box-shadow:0 12px 32px #0005;overflow:hidden}
+.player:where([data-design]:not([data-design=""])) .cover-wrap{width:96px;height:96px;grid-row:1/3;border-radius:12px;align-self:center}
+.player:where([data-design]:not([data-design=""])) .meta{padding:0;background:none;align-self:end}
+.player:where([data-design]:not([data-design=""])) .eyebrow{color:var(--theme-accent);font:700 9px/1.3 Consolas,monospace;letter-spacing:2px}
+.player:where([data-design]:not([data-design=""])) .live-dot{background:var(--theme-accent)}
+.player:where([data-design]:not([data-design=""])) #title{font-size:25px;line-height:1.35;letter-spacing:-.5px;color:var(--theme-ink)}
+.player:where([data-design]:not([data-design=""])) #artist{font-size:14px;line-height:1.6;color:var(--theme-muted)}
+.player:where([data-design]:not([data-design=""])) .playback{grid-column:2;align-self:start;padding:0;background:none;gap:12px}
+.player:where([data-design]:not([data-design=""])) .times{color:var(--theme-accent);font:700 13px/1.4 Consolas,monospace}
+.player:where([data-design]:not([data-design=""])) .progress{height:6px;background:#ffffff16;border-radius:2px;position:relative;overflow:visible}
+.player:where([data-design]:not([data-design=""])) #fill{background:var(--theme-accent);border-radius:2px}
+.player:where([data-design]:not([data-design=""])) #bars{height:18px}
+.player:where([data-design]:not([data-design=""])) #bars i{background:var(--theme-accent)}
+.player:where([data-design]:not([data-design=""])) .theme-decoration{display:block;grid-column:3;grid-row:1/3;align-self:center;position:relative;height:142px;min-width:0;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none}
+.player:where([data-design]:not([data-design=""])).no-cover{grid-template-columns:minmax(0,1fr) 170px}
+.player:where([data-design]:not([data-design=""])).no-cover .meta,.player:where([data-design]:not([data-design=""])).no-cover .playback{grid-column:1}
+.player:where([data-design]:not([data-design=""])).no-cover .theme-decoration{grid-column:2}
+/* Night Drive: an instrument cluster whose needle follows track progress. */
+.player[data-design="night-drive"]{--theme-accent:#5ce8e5;--theme-muted:#9aacbe;--theme-surface:radial-gradient(ellipse at 100% 20%,#1a404d,#101722 65%);border-top:3px solid #5ce8e5}
+.player[data-design="night-drive"] .theme-decoration{background-image:url('/theme-night-drive.svg')}
+.player[data-design="night-drive"] .theme-decoration::after{content:'';position:absolute;width:3px;height:48px;left:calc(50% - 1.5px);bottom:50%;border-radius:3px;background:#ff846d;transform-origin:50% 100%;transform:rotate(calc(-120deg + var(--played,0)*240deg));box-shadow:0 0 8px #ff846d88}
+.player[data-design="night-drive"] .progress{height:4px}
+.player[data-design="night-drive"] #fill{box-shadow:0 0 9px #5ce8e566}
+/* Apex: pit-wall timing card, kerb stripes and an original circuit outline. */
+.player[data-design="apex"]{--theme-accent:#e7fb59;--theme-muted:#b9c2bd;--theme-surface:linear-gradient(135deg,#232c2a,#101817);border-radius:4px;border-left:6px solid #e7fb59;padding-top:38px}
+.player[data-design="apex"]::before{content:'';position:absolute;top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(135deg,#e7fb59 0 12px,#1c2423 12px 24px)}
+.player[data-design="apex"] .theme-decoration{background-image:url('/theme-apex.svg')}
+.player[data-design="apex"] .cover-wrap{border-radius:3px}
+.player[data-design="apex"] #title{font-style:italic}
+.player[data-design="apex"] .progress{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,#fff1 0 8px,#0002 8px 16px)}
+.player[data-design="apex"] #fill{border-radius:0;background:repeating-linear-gradient(135deg,#e7fb59 0 10px,#a7bf39 10px 20px)}
+/* Neon District: neon HUD, city hologram and a restrained scanning line. */
+.player[data-design="neon-district"]{--theme-accent:#69f4ff;--theme-muted:#b7a8d3;--theme-surface:linear-gradient(120deg,#101827,#24112b);border-radius:3px;border-color:#69f4ff88;border-right:4px solid #ff68c7;box-shadow:inset 4px 0 #69f4ff,0 0 22px #69f4ff16}
+.player[data-design="neon-district"] .theme-decoration{background-image:url('/theme-neon-district.svg');overflow:hidden}
+.player[data-design="neon-district"] .theme-decoration::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#69f4ff33 50%,transparent 55%);animation:city-scan 5s linear infinite}
+.player[data-design="neon-district"] .cover-wrap{border:1px solid #ff68c788;border-radius:3px;box-sizing:border-box}
+.player[data-design="neon-district"] #title{font-family:Consolas,monospace;font-size:23px}
+.player[data-design="neon-district"] .progress{border:1px solid #69f4ff44;background:#120f22;border-radius:0}
+.player[data-design="neon-district"] #fill{background:linear-gradient(90deg,#69f4ff,#ff68c7);border-radius:0}
+/* Vice Radio: sunset radio panel with original palm/city artwork. */
+.player[data-design="vice-radio"]{--theme-accent:#ffb88c;--theme-muted:#e5bfd2;--theme-surface:linear-gradient(125deg,#352039,#192a45);border-color:#ff92bb66;border-bottom:4px solid #ff92bb;border-radius:22px}
+.player[data-design="vice-radio"] .theme-decoration{background-image:url('/theme-vice-radio.svg')}
+.player[data-design="vice-radio"] #title{font-size:27px;font-style:italic}
+.player[data-design="vice-radio"] .eyebrow{color:#a4f4e3;letter-spacing:3px}
+.player[data-design="vice-radio"] .progress{height:4px;background:#ff92bb22}
+.player[data-design="vice-radio"] #fill{background:linear-gradient(90deg,#ff92bb,#ffce8e)}
+/* Matchday: stadium board, pitch markings and a ball on the progress line. */
+.player[data-design="matchday"]{--theme-accent:#d5f486;--theme-muted:#b7d6c6;--theme-surface:repeating-linear-gradient(90deg,#ffffff03 0 70px,transparent 70px 140px),linear-gradient(#173e32,#0c261f);border-color:#b9e4b55e;border-top:5px solid #d5f486;border-radius:6px}
+.player[data-design="matchday"] .theme-decoration{background-image:url('/theme-matchday.svg')}
+.player[data-design="matchday"] .cover-wrap{border:2px solid #d5f48655;box-sizing:border-box;border-radius:4px}
+.player[data-design="matchday"] #elapsed{padding:3px 8px;background:#d5f486;color:#173224;border-radius:2px;font-size:17px}
+.player[data-design="matchday"] .progress{height:3px;background:#ffffff44}
+.player[data-design="matchday"] .progress::after{content:'';position:absolute;top:50%;left:clamp(5px,calc(var(--played,0)*100%),calc(100% - 5px));width:10px;height:10px;border:1px solid #173224;border-radius:50%;background:radial-gradient(circle,#173224 0 2px,#edf5e8 2px);transform:translate(-50%,-50%)}
+/* Compact variants: reduced cover, a single slim art panel, no tall showcase. */
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"]{grid-template-columns:48px minmax(0,1fr) 76px;gap:7px 12px;padding:15px 18px;max-width:680px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] .cover-wrap{width:48px;height:48px;border-radius:5px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] #title{font-size:16px;letter-spacing:0}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] #artist{font-size:11px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] .eyebrow{font-size:7px;letter-spacing:1px;margin-bottom:3px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] .theme-decoration{height:64px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] .playback{gap:5px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] .times{font-size:10px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] #bars{height:10px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"] #bars i{height:9px;width:2px;gap:2px}
+.player[data-design="night-drive"][data-variant="compact"] .theme-decoration::after{height:21px;width:2px;left:calc(50% - 1px)}
+.player[data-design="matchday"][data-variant="compact"] #elapsed{font-size:11px;padding:1px 4px}
+.player[data-design="apex"][data-variant="compact"]{padding-top:20px}
+.player:where([data-design]:not([data-design=""]))[data-variant="compact"].no-cover{grid-template-columns:minmax(0,1fr) 76px}
+/* At small widths the showcase retains its artwork above the metadata. */
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"]{grid-template-columns:58px minmax(0,1fr);gap:12px;padding:20px 18px;max-width:100%}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"] .theme-decoration{grid-column:1/-1;grid-row:1;height:98px}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"] .cover-wrap{width:58px;height:58px;grid-row:2/4}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"] .meta{grid-column:2;grid-row:2}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"] .playback{grid-column:2;grid-row:3}
+.player:where([data-design]:not([data-design=""])).narrow #title{font-size:18px;letter-spacing:0}
+.player:where([data-design]:not([data-design=""])).narrow #artist{font-size:12px}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"].no-cover{grid-template-columns:minmax(0,1fr)}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"].no-cover .meta,.player:where([data-design]:not([data-design=""])).narrow[data-variant="showcase"].no-cover .playback{grid-column:1}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"]{grid-template-columns:36px minmax(0,1fr);gap:6px 10px;padding:13px 14px}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"] .cover-wrap{width:36px;height:36px}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"] .theme-decoration{display:none}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"] #title{font-size:14px}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"] #artist{font-size:10px}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"].no-cover{grid-template-columns:minmax(0,1fr)}
+.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"].no-cover .meta,.player:where([data-design]:not([data-design=""])).narrow[data-variant="compact"].no-cover .playback{grid-column:1}
+.player[data-design="apex"].narrow{padding-top:23px}
+.player[data-design="night-drive"].narrow[data-variant="showcase"] .theme-decoration::after{height:34px}
+.player[data-design="neon-district"].paused .theme-decoration::after{animation-play-state:paused}
+@keyframes city-scan{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.player[data-design="neon-district"] .theme-decoration::after{animation:none}}
+.circuit-marker{display:none;width:100%;height:100%;overflow:visible}.player[data-design="apex"] .circuit-marker{display:block}
