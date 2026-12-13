@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using Microsoft.Win32;
 
 static class App {
- internal const string Version="1.4.0-beta.10";
+ internal const string Version="1.4.0-beta.11";
  internal const string ProductName="CueWave", DisplayName="CueWave Beta", Edition="full";
  internal const int DefaultPort=3080;
 

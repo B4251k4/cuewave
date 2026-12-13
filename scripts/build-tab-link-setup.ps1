@@ -12,7 +12,7 @@ $zip=Join-Path $build 'extension.zip';[IO.Compression.ZipFile]::CreateFromDirect
 Add-Type -AssemblyName System.Drawing
 $bitmap=[Drawing.Bitmap]::new((Join-Path $payload 'icon.png'));$icon=[Drawing.Icon]::FromHandle($bitmap.GetHicon());$iconPath=Join-Path $build 'cuewave.ico';$stream=[IO.File]::Create($iconPath);$icon.Save($stream);$stream.Dispose();$icon.Dispose();$bitmap.Dispose()
 $framework='C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
-$setup=Join-Path $release 'CueWave-Tab-Link-Setup-1.4.0-beta.10.exe'
+$setup=Join-Path $release 'CueWave-Tab-Link-Setup-1.4.0-beta.11.exe'
 & (Join-Path $framework 'csc.exe') /nologo /target:winexe /platform:x64 /codepage:65001 "/win32icon:$iconPath" "/resource:$zip,extension.zip" "/out:$setup" "/r:$framework\System.Windows.Forms.dll" "/r:$framework\System.Drawing.dll" "/r:$framework\System.IO.Compression.dll" (Join-Path $project 'native/TabLinkSetup.cs')
 if($LASTEXITCODE){throw 'Tab Link setup compilation failed'}
 Write-Output ('Built: '+$setup)

@@ -43,7 +43,7 @@ cd /d "%~dp0"
 start "" "CueWave.exe"
 '@ -replace 'CueWave.exe',($ProductName+'.exe') | Set-Content -LiteralPath (Join-Path $payload 'start.cmd') -Encoding ascii
 @'
-__DISPLAY_NAME__ 1.4.0-beta.10 - Windows x64
+__DISPLAY_NAME__ 1.4.0-beta.11 - Windows x64
 
 BETA TEST RELEASE / TESZTKIADAS
 Read app/TESTING-GUIDE.txt before testing. / Kezdes: app/TESTING-GUIDE.txt.
@@ -61,10 +61,10 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [AppContext]::SetSwitch('Switch.System.IO.Compression.ZipFile.UseBackslash',$false) # Windows PowerShell 5.1: szabványos '/' a zip-bejegyzésekben
 $payloadZip=Join-Path $BuildRoot 'payload.zip';if(Test-Path -LiteralPath $payloadZip){Remove-Item -LiteralPath $payloadZip}
 [IO.Compression.ZipFile]::CreateFromDirectory($payload,$payloadZip,[IO.Compression.CompressionLevel]::Optimal,$false)
-$setup=Join-Path $ReleaseRoot ($PackageName+'-Setup-1.4.0-beta.10.exe')
+$setup=Join-Path $ReleaseRoot ($PackageName+'-Setup-1.4.0-beta.11.exe')
 & $compiler @common /main:Setup "/resource:$payloadZip,payload.zip" "/out:$setup" $traySource $translationsSource $setupSource $versionSource
 if($LASTEXITCODE){throw 'Installer build failed.'}
-Copy-Item -LiteralPath $payloadZip -Destination (Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.10-Windows-x64.zip')) -Force
-$hash=[ordered]@{};foreach($file in @($setup,(Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.10-Windows-x64.zip')))){$hash[[IO.Path]::GetFileName($file)]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
+Copy-Item -LiteralPath $payloadZip -Destination (Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.11-Windows-x64.zip')) -Force
+$hash=[ordered]@{};foreach($file in @($setup,(Join-Path $ReleaseRoot ($PackageName+'-1.4.0-beta.11-Windows-x64.zip')))){$hash[[IO.Path]::GetFileName($file)]=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
 $hash | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $ReleaseRoot ($PackageName+'-SHA256.json')) -Encoding utf8
 Write-Output "Built: $setup"

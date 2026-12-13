@@ -1,4 +1,4 @@
-# CueWave Beta 1.4.0-beta.10
+# CueWave Beta 1.4.0-beta.11
 
 Tesztelői béta kiadás. Az indításhoz és hibajelentéshez lásd a mellékelt TESTING-GUIDE.txt fájlt. Egyetlen teljes kiadás terjeszthető a Streamer Packben. A tartós adatmappák és futtatható fájlok nevei változatlanok, így a frissítés megőrzi a meglévő beállításokat.
 
@@ -12,7 +12,7 @@ A fejléc nyelvválasztója (magyar, English, Deutsch, Español, Português (Bra
 
 ## Windows-telepítő és tálcaikon
 
-A kész Windows x64 kiadáshoz nem kell külön Node.js. Futtasd a `CueWave-Beta-Setup-1.4.0-beta.10.exe` telepítőt. Felhasználónként, rendszergazdai jog nélkül települ a `%LOCALAPPDATA%\Programs\CueWave` mappába. Windows 10/11 x64 és a rendszer .NET Framework 4.x összetevője szükséges. A csomag helyben készült, digitálisan nincs aláírva.
+A kész Windows x64 kiadáshoz nem kell külön Node.js. Futtasd a `CueWave-Beta-Setup-1.4.0-beta.11.exe` telepítőt. Felhasználónként, rendszergazdai jog nélkül települ a `%LOCALAPPDATA%\Programs\CueWave` mappába. Windows 10/11 x64 és a rendszer .NET Framework 4.x összetevője szükséges. A csomag helyben készült, digitálisan nincs aláírva.
 
 Frissítéskor a CueWave-adatmappában tárolt profilok, Spotify-kapcsolat, OBS-beállítások és overlay-kulcs megmaradnak. A telepítő egy másik helyen futó azonos kiadás beállításait is átveheti, ha a cél adatmappa üres. Az eltávolító megtartja a személyes adatokat.
 
@@ -151,7 +151,7 @@ The extension is an unpacked beta, not a Web Store package. See Help → Browser
 
 ## Tab Link gyors-előkészítő
 
-A külön CueWave-Tab-Link-Setup-1.4.0-beta.10.exe a bővítmény hét futtatási fájlját egy állandó, felhasználói mappába telepíti vagy frissíti. A Chrome/Edge Fejlesztői mód és Load unpacked betöltése továbbra is kézi lépés; a segéd nem módosít böngészőprofilt vagy házirendet. Magyar–angol lépésenkénti felületet és másolható útvonalakat ad. Forrása: native/TabLinkSetup.cs; készítés: scripts/build-tab-link-setup.ps1, új BuildRoot és ReleaseRoot argumentummal. A --extract-test kapcsoló elkülönített kibontási próbára, a --preview-test a felület ablak nélküli renderelésére szolgál.
+A külön CueWave-Tab-Link-Setup-1.4.0-beta.11.exe a bővítmény hét futtatási fájlját egy állandó, felhasználói mappába telepíti vagy frissíti. A Chrome/Edge Fejlesztői mód és Load unpacked betöltése továbbra is kézi lépés; a segéd nem módosít böngészőprofilt vagy házirendet. Magyar–angol lépésenkénti felületet és másolható útvonalakat ad. Forrása: native/TabLinkSetup.cs; készítés: scripts/build-tab-link-setup.ps1, új BuildRoot és ReleaseRoot argumentummal. A --extract-test kapcsoló elkülönített kibontási próbára, a --preview-test a felület ablak nélküli renderelésére szolgál.
 
 
 ## Licenc / License

@@ -1,15 +1,13 @@
-# CueWave Beta 10 verification
+# CueWave Beta 11 verification
 
 2026-12-13, Windows x64.
-- 50/50 automated tests passed. New language tests: every UI string, message template and
-  Help topic exists in de/es/pt/fr; placeholders and leading/trailing spaces match; Help HTML
-  tag structure equals English; language lists match in dashboard, server and tray app.
-- Browser check of the dashboard in all six languages: no untranslated Hungarian UI text
-  (one missing aria-label found and fixed); German and French layouts checked visually.
-- Tray app and installer compiled with the generated translations.
-- Translations are machine-made (Claude); native-speaker review is recommended.
-- Automatic update (beta.9 feature): signature verification tested with unit tests and the real
-  release key; an end-to-end update on a real installation needs a public repository.
+- 50/50 automated tests passed (updater, signature, language completeness, persistence, server).
+- Real end-to-end update on the maintainer's PC: installed beta.9 offered beta.10 from the public
+  GitHub release feed, downloaded it, verified the ed25519 signature and SHA-256, installed it
+  silently and restarted in about 3 seconds. Profiles, Spotify connection and OBS key were kept.
+- Floating update card checked in the browser at desktop and 375 px widths, while scrolling.
+- Packaged ZIP started with its bundled Node.js runtime on isolated data.
+- Translations (de/es/pt/fr) are machine-made; native-speaker review is recommended.
 - Data folder/checkpoint contains credentials: never include it in a streamer handoff.
 
 Unsigned beta installer. Extension permissions and OBS canvas setup remain manual.

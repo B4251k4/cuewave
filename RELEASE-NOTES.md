@@ -1,3 +1,13 @@
+# CueWave Beta 11 — 1.4.0-beta.11
+
+Easier-to-notice updates. Data folder, OBS link and settings are unchanged.
+
+- The update notice is now a floating card in the bottom-right corner that stays visible while
+  you scroll (full width on narrow windows), with a short attention animation.
+- The Updates card has its own Update now / Download button.
+- Verified: a real installation updated itself from beta.9 to beta.10 via the built-in updater,
+  keeping profiles, Spotify connection and the OBS link.
+
 # CueWave Beta 10 — 1.4.0-beta.10
 
 Six languages. Data folder, OBS link and settings are unchanged.
