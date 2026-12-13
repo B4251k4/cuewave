@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "📥 Letöltés / Download"
+    url: https://github.com/B4251k4/cuewave/releases
+    about: "A legfrissebb kiadás innen tölthető le. / Get the latest release here."

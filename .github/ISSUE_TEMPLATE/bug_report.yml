@@ -1,0 +1,95 @@
+name: "🐞 Hibabejelentés / Bug report"
+description: "Valami nem úgy működik, ahogy kellene. / Something isn't working as expected."
+title: "[Hiba / Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Köszönjük, hogy jelzed a hibát! Kérjük, töltsd ki az alábbi mezőket – minél pontosabb, annál gyorsabb a javítás.
+        Thanks for reporting! Please fill in the fields below – the more detail, the faster the fix.
+
+        ⚠️ **Ne tegyél ide jelszót, OBS-kulcsot, Spotify-tokent vagy Client ID-t!**
+        ⚠️ **Do not paste passwords, OBS keys, Spotify tokens or Client IDs here!**
+  - type: input
+    id: version
+    attributes:
+      label: "CueWave verzió / version"
+      description: "A kezelőfelület Frissítések kártyáján látod. / Shown on the Updates card of the control panel."
+      placeholder: "pl. / e.g. 1.4.0-beta.11"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: "Telepítés módja / Installation type"
+      options:
+        - "Telepítő (Setup.exe) / Installer"
+        - "Hordozható (zip) / Portable"
+        - "Forráskódból (node) / From source"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows verzió / Windows version"
+      placeholder: "pl. / e.g. Windows 11 24H2"
+    validations:
+      required: true
+  - type: input
+    id: obs
+    attributes:
+      label: "OBS verzió / OBS version"
+      placeholder: "pl. / e.g. OBS Studio 31.1"
+  - type: dropdown
+    id: source
+    attributes:
+      label: "Zenei forrás / Media source"
+      multiple: true
+      options:
+        - "Spotify"
+        - "Windows média (pl. YouTube Music app, VLC…) / Windows media"
+        - "Böngészőfül (Tab Link bővítmény) / Browser tab (Tab Link extension)"
+        - "Egyéb / Other"
+  - type: textarea
+    id: what
+    attributes:
+      label: "Mi történt? / What happened?"
+      description: "Írd le röviden a hibát. / Briefly describe the problem."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Mit vártál? / What did you expect?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Hogyan idézhető elő? / Steps to reproduce"
+      placeholder: |
+        1. …
+        2. …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: "Widget stílus és elrendezés / Widget style and layout"
+      description: "Ha a widget kinézetével van gond. / If the problem is with the widget's look."
+      placeholder: "pl. / e.g. Night Drive – Chat Card"
+  - type: textarea
+    id: log
+    attributes:
+      label: "Napló / Log"
+      description: |
+        A `%USERPROFILE%\.cuewave\server.log` fájl utolsó sorai (Win+R → `%USERPROFILE%\.cuewave`). A mappa többi fájlját NE küldd el, azokban kulcsok vannak.
+        Last lines of `%USERPROFILE%\.cuewave\server.log` (Win+R → `%USERPROFILE%\.cuewave`). Do NOT share the other files in that folder, they contain keys.
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "Képernyőkép / Screenshot"
+      description: "Ide húzhatsz képet vagy videót. / Drag images or videos here."

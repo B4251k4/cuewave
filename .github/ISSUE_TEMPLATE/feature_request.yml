@@ -1,0 +1,21 @@
+name: "💡 Ötlet / Feature request"
+description: "Új funkció vagy fejlesztési javaslat. / Suggest a new feature or improvement."
+title: "[Ötlet / Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Mi az ötlet? / What's the idea?"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Miért lenne hasznos? / Why would it be useful?"
+      description: "Milyen helyzetben használnád? / When would you use it?"
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Egyéb / Anything else"
+      description: "Példa, kép, link egy hasonló megoldásra. / Example, image or link to something similar."
